@@ -219,6 +219,31 @@ for (const [route, type] of [['/guides', 'CollectionPage'], ['/privacy', 'WebPag
   fs.writeFileSync(file, html);
 }
 
+// LCP: the homepage hero lives in Landing.tsx, a lazy chunk, so on Slow 4G it
+// only starts downloading after the 429 KiB entry chunk parses and React mounts
+// — that is the ~1.6s element-render delay behind the 6.7s mobile LCP
+// (PageSpeed 21 Dec 2026). Preload the Landing chunk + its CSS on the homepage
+// only, so both download in parallel with the entry chunk. Fails loudly if the
+// chunk is missing, so a rename never passes silently.
+function preloadLandingChunk() {
+  const assetsDir = path.join(dist, 'assets');
+  const files = fs.readdirSync(assetsDir);
+  const js = files.find((f) => /^Landing-[A-Za-z0-9_-]+\.js$/.test(f));
+  const css = files.find((f) => /^Landing-[A-Za-z0-9_-]+\.css$/.test(f));
+  if (!js) throw new Error('[finalize-seo-p0] Landing chunk not found in dist/assets — LCP preload skipped, fix the chunk name');
+  const file = fileFor('/');
+  let html = fs.readFileSync(file, 'utf8');
+  if (html.includes(`href="/assets/${js}"`)) return; // already injected
+  const links = [`    <link rel="modulepreload" crossorigin href="/assets/${js}">`];
+  if (css) links.push(`    <link rel="preload" as="style" crossorigin href="/assets/${css}">`);
+  const anchor = /<link rel="stylesheet"[^>]*>/i;
+  if (!anchor.test(html)) throw new Error('[finalize-seo-p0] No stylesheet link in homepage HTML — cannot inject LCP preloads');
+  html = html.replace(anchor, (m) => `${m}\n${links.join('\n')}`);
+  fs.writeFileSync(file, html);
+  console.log(`[finalize-seo-p0] LCP preload injected: ${js}${css ? ` + ${css}` : ''}`);
+}
+preloadLandingChunk();
+
 const failures = [];
 for (const route of growthRoutes) {
   const file = fileFor(route);
