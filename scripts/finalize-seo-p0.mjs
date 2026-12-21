@@ -15,8 +15,8 @@ const metadata = {
     description: 'Extract relevant job-description terms, see covered and missing resume keywords, and identify matched skills that still need evidence.',
   },
   '/resume-for-freshers': {
-    title: 'Free Resume Maker for Freshers India | ResumeMakery',
-    description: 'Create a focused fresher resume with education, projects, internships and skills, then compare it with real job descriptions before applying.',
+    title: 'Free Resume Builder for Freshers India | ResumeMakery',
+    description: 'Free resume builder for freshers in India — make a one-page ATS-friendly resume from education, projects and internships. Clean PDF, no watermark.',
   },
   '/guides/resume-format-india': {
     title: 'Resume Format for India: Guide & Examples | ResumeMakery',
