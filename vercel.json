@@ -28,6 +28,9 @@
       "excludeFiles": "{tests/**,docs/**,source/**,src/**,public/**,supabase/**,scripts/**,.github/**,README.md,netlify.toml}"
     }
   },
+  "redirects": [
+    { "source": "/cookie", "destination": "/cookies", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/resume-builder", "destination": "/resume-builder/index.html" },
     { "source": "/ats-resume-checker", "destination": "/ats-resume-checker/index.html" },
