@@ -183,14 +183,15 @@ const PAGES: Record<string, PageData> = {
     ],
   },
   '/resume-for-freshers': {
-    kicker: 'Resume maker for freshers and students',
+    kicker: 'Free resume builder for freshers India',
     title: 'Make a strong first-job resume even without years of experience',
-    description: 'ResumeMakery includes fresher-focused layouts and guidance so students and early-career applicants can present education, projects, internships, skills and achievements clearly.',
+    description: 'Build a one-page, ATS-friendly first-job resume from your education, projects and internships — free, with a clean PDF download and no watermark.',
     answer: 'A strong fresher resume should not imitate a senior professional resume with an empty experience section. Lead with evidence you actually have: education, relevant projects, internships, practical skills, certifications, competitions, volunteering and measurable achievements. ResumeMakery provides fresher-focused layouts and ATS job matching for that workflow.',
     proof: 'Built for first applications',
     bullets: ['Fresher template set', 'Projects and education emphasis', 'ATS matching against real roles', 'Clean one-page friendly layouts'],
     cards: [
       { title: 'Lead with evidence', body: 'Projects, internships, certifications, competitions and measurable achievements can carry more weight than an empty work-experience section.' },
+      { title: 'Resume format for freshers', body: 'Use this order: name and contact, two-line summary, projects, internships, education with scores, skills, then certifications and achievements. It works for B.Tech, B.Com, MBA, diploma and 12th-pass freshers.' },
       { title: 'Keep it focused', body: 'For many freshers, a clear one-page resume is easier for recruiters to scan. Do not shrink fonts or remove useful evidence simply to hit one page.' },
       { title: 'Tailor each application', body: 'Duplicate your resume and adjust truthful skills, project emphasis and wording for each real job description rather than sending one generic version everywhere.' },
     ],
@@ -200,6 +201,8 @@ const PAGES: Record<string, PageData> = {
       { title: 'Match each target role', body: 'Compare the finished resume with the job description and adjust emphasis only where your actual background supports it.' },
     ],
     faqs: [
+      { q: 'Is this resume builder really free for freshers?', a: 'Yes. Resume creation, all 50 templates, ATS job-description matching and PDF downloads are free in the current product. There is no paid plan or watermark, and you can build your first resume and download the first PDF as a guest.' },
+      { q: 'Can freshers with no work experience use it?', a: 'Yes. Leave formal work experience out and lead with education, projects, internships and skills. The builder does not require work history when none exists.' },
       { q: 'What should a fresher put in experience?', a: 'Use internships, projects, freelance or volunteer work and relevant responsibilities when they truthfully demonstrate skills. Do not invent employment.' },
       { q: 'Should a fresher resume be one page?', a: 'Often yes when the content fits comfortably. Do not shrink text or remove important evidence only to force a one-page limit.' },
       { q: 'What sections are most useful for an Indian fresher?', a: 'Education, relevant projects, internships, practical skills, certifications and achievements are often more useful than an empty experience section. The order should match the target role.' },
