@@ -7,7 +7,10 @@ const PUBLISHER_ID = 'ca-pub-3415243304589225';
 const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${PUBLISHER_ID}`;
 const ADSENSE_TAG = `<script async src="${ADSENSE_SRC}" crossorigin="anonymous"></script>`;
 const ADSENSE_META = `<meta name="google-adsense-account" content="${PUBLISHER_ID}" />`;
-const HOMEPAGE_LOADER = `<script>(function(){var p=(location.pathname||'/').replace(/\\/$/,'')||'/';if(p!=='/')return;var s=document.createElement('script');s.async=true;s.src='${ADSENSE_SRC}';s.crossOrigin='anonymous';document.head.appendChild(s);}());</script>`;
+// AdSense library is deferred until after page load + idle time, so it never competes with first paint (LCP).
+// Verification is unaffected: the google-adsense-account meta, ads.txt and the library itself all stay in place — the library just loads later.
+const ADSENSE_DEFERRED_LOADER = `<script>/* adsense-deferred */(function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement('script');s.async=true;s.src='${ADSENSE_SRC}';s.crossOrigin='anonymous';document.head.appendChild(s);}function schedule(){if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:3000});}else{setTimeout(load,2000);}}if(document.readyState==='complete'){load();}else{window.addEventListener('load',schedule);}})();</script>`;
+const HOMEPAGE_LOADER = `<script>(function(){var p=(location.pathname||'/').replace(/\\/$/,'')||'/';if(p!=='/')return;var done=false;function load(){if(done)return;done=true;var s=document.createElement('script');s.async=true;s.src='${ADSENSE_SRC}';s.crossOrigin='anonymous';document.head.appendChild(s);}function schedule(){if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:3000});}else{setTimeout(load,2000);}}if(document.readyState==='complete'){load();}else{window.addEventListener('load',schedule);}})();</script>`;
 
 function read(file) {
   return fs.readFileSync(file, 'utf8');
@@ -24,8 +27,9 @@ function injectMeta(html) {
 
 function injectDirectPublisherScript(html) {
   let out = injectMeta(html);
-  if (!out.includes(ADSENSE_TAG)) {
-    out = out.replace('</head>', `  ${ADSENSE_TAG}\n</head>`);
+  // Deferred loader (not the direct tag): the library loads after page load + idle, so guide pages paint first.
+  if (!out.includes('adsense-deferred') && !out.includes(ADSENSE_TAG)) {
+    out = out.replace('</head>', `  ${ADSENSE_DEFERRED_LOADER}\n</head>`);
   }
   return out;
 }
