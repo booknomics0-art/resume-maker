@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const ORIGIN = 'https://www.resumemakery.com';
 const PUBLISHED = '2026-10-11';
+const MODIFIED = '2026-12-21';
 const detailedGuides = [
   'dist/guides/resume-format-india/index.html',
   'dist/guides/resume-summary-examples/index.html',
@@ -33,7 +34,7 @@ for (const file of detailedGuides) {
       if (data?.['@type'] !== 'Article') return full;
       data.image = `${ORIGIN}/og-image.jpg`;
       data.datePublished = PUBLISHED;
-      data.dateModified = PUBLISHED;
+      data.dateModified = MODIFIED;
       if (data.author && typeof data.author === 'object') data.author.logo = logo;
       if (data.publisher && typeof data.publisher === 'object') data.publisher.logo = logo;
       return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
