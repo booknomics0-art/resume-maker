@@ -87,7 +87,10 @@
     }
     </script>
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LLFYR4DHWX"></script>
+    <script>
+      // Defer Google Analytics until the page has loaded, so it never competes with first paint (LCP). The gtag() stub below keeps queuing events until the library arrives.
+      (function(){var done=false;function load(){if(done)return;done=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-LLFYR4DHWX';document.head.appendChild(s);}function schedule(){if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:2500});}else{setTimeout(load,1500);}}if(document.readyState==='complete'){load();}else{window.addEventListener('load',schedule);}})();
+    </script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
