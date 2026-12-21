@@ -6,5 +6,8 @@ Disallow: /dashboard
 Disallow: /settings
 Disallow: /editor/
 Disallow: /import
+Disallow: /pricing
+Disallow: /cover-letter
+Disallow: /cookie
 
 Sitemap: https://www.resumemakery.com/sitemap.xml
