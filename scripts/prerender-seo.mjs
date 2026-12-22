@@ -1,6 +1,20 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
+import { build } from 'esbuild';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// Hub template index — same data as SeoLanding.tsx (src/lib/templateHub.ts).
+// Bundled here so the crawler-visible static hub contains the same 50 cards
+// (all 50 live links, no dead links).
+const hubTmp = path.resolve('tests/.tmp');
+fs.mkdirSync(hubTmp, { recursive: true });
+const hubEntry = path.join(hubTmp, 'hub-entry.ts');
+const hubBundle = path.join(hubTmp, 'hub-bundle.mjs');
+fs.writeFileSync(hubEntry, `export { hubIndexHtml } from '../../src/lib/templateHub';\n`);
+await build({ entryPoints: [hubEntry], bundle: true, format: 'esm', platform: 'node', outfile: hubBundle, logLevel: 'error' });
+const { hubIndexHtml } = await import(pathToFileURL(hubBundle).href);
+const hubHtml = hubIndexHtml();
 
 const dist = path.resolve('dist');
 const rootFile = path.join(dist, 'index.html');
@@ -211,7 +225,7 @@ function relatedLinks(route) {
     .map(([path, page]) => `<a href="${path}">${escapeHtml(page.kicker.toLowerCase())}</a>`)
     .join(' · ');
 }
-function staticBlock(route, page) {
+function staticBlock(route, page, extra = '') {
   const quick = page.answer ? `<h2>Quick answer</h2><p>${escapeHtml(page.answer)}</p>` : '';
   const sections = (page.sections || []).map(([title, body]) => `<section><h2>${escapeHtml(title)}</h2><p>${escapeHtml(body)}</p></section>`).join('');
   const steps = page.steps?.length ? `<section><h2>How it works</h2><ol>${page.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('')}</ol></section>` : '';
@@ -221,7 +235,7 @@ function staticBlock(route, page) {
     <p style="font-weight:700;color:#0f2148;letter-spacing:.4px;">${escapeHtml(page.kicker)}</p>
     <h1>${escapeHtml(page.h1)}</h1>
     <p>${escapeHtml(page.intro)}</p>
-    ${quick}${sections}${steps}${faqs}
+    ${quick}${sections}${steps}${faqs}${extra}
     ${related ? `<section><h2>Related ResumeMakery tools</h2><p>${related}</p></section>` : ''}
   </div>`;
 }
@@ -275,7 +289,7 @@ for (const [route, page] of Object.entries(pages)) {
   html = replaceMetaProperty(html, 'og:locale', 'en_IN');
   html = replaceMetaProperty(html, 'og:image:alt', 'ResumeMakery free ATS resume builder');
   html = html.replace(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i, `<link rel="canonical" href="${url}" />`);
-  html = html.replace(/<div id="seo-content"[\s\S]*?<div id="root"><\/div>/i, `${staticBlock(route, page)}\n    <div id="root"></div>`);
+  html = html.replace(/<div id="seo-content"[\s\S]*?<div id="root"><\/div>/i, `${staticBlock(route, page, route === '/resume-templates' ? hubHtml : '')}\n    <div id="root"></div>`);
   html = html.replace('</head>', `  ${structuredData(route, page)}\n</head>`);
 
   const folder = path.join(dist, route.slice(1));

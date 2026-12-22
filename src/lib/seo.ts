@@ -21,6 +21,12 @@ const PUBLIC: Record<string,{title:string;description:string}> = {
 function meta(name:string,value:string,property=false){const selector=property?`meta[property="${name}"]`:`meta[name="${name}"]`;let el=document.head.querySelector(selector) as HTMLMetaElement|null;if(!el){el=document.createElement('meta');property?el.setAttribute('property',name):el.setAttribute('name',name);document.head.appendChild(el)}el.content=value}
 export function applySeo(path:string){
   const clean=path.length>1?path.replace(/\/$/,''):path;
+  // Template pages (/resume-templates/<slug>) are pure static HTML — they are
+  // intentionally NOT listed in PUBLIC; do not add them without also adding
+  // the App.tsx route, prerender entries, and postprocess/finalize coverage.
+  // If the SPA ever lands on one (e.g. a pasted URL), leave the static meta
+  // untouched instead of noindexing it as an unknown path.
+  if(clean.startsWith('/resume-templates/')) return;
   const data=PUBLIC[clean];
   const isPublic=!!data;
   const title=data?.title||'ResumeMakery — Free Resume Builder';
