@@ -19,6 +19,12 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
+    },
+    {
+      "source": "/template-previews/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
     }
   ],
   "functions": {
@@ -39,6 +45,7 @@
     { "source": "/resume-score-checker", "destination": "/resume-score-checker/index.html" },
     { "source": "/resume-editor", "destination": "/resume-editor/index.html" },
     { "source": "/resume-templates", "destination": "/resume-templates/index.html" },
+    { "source": "/resume-templates/:slug", "destination": "/resume-templates/:slug/index.html" },
     { "source": "/resume-for-freshers", "destination": "/resume-for-freshers/index.html" },
     { "source": "/guides", "destination": "/guides/index.html" },
     { "source": "/guides/resume-format-india", "destination": "/guides/resume-format-india/index.html" },

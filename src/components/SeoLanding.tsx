@@ -1,4 +1,36 @@
 import { navigate } from '../lib/navigation';
+import { hubIndexData } from '../lib/templateHub';
+
+// Hub-only: the 50-card template index. Pilot pages link to their new static
+// pages with a PLAIN <a href> (full page load — never navigate(), which would
+// mount the SPA over a static URL). The other 40 cards show "Page coming
+// soon" with NO link. Title/description/H1 of the hub stay unchanged.
+function TemplateIndex() {
+  return (
+    <section className="seo-faq" aria-labelledby="browse-all-templates-heading">
+      <h2 id="browse-all-templates-heading">Browse all 50 templates</h2>
+      <p>Ten template pages are live now — one per category. The remaining forty pages are coming soon; every template below is free in the builder today.</p>
+      {hubIndexData().map((g) => (
+        <div key={g.id} id={g.id}>
+          <h3>{g.label}</h3>
+          <p>{g.blurb}</p>
+          <ul>
+            {g.cards.map((c) => (
+              <li key={c.id}>
+                {c.live
+                  ? <a href={`/resume-templates/${c.id}`}>{c.name}</a>
+                  : <span>{c.name}</span>}
+                {' — '}{c.familyLabel} · {c.paletteName}
+                {!c.live && <> <span>Page coming soon</span></>}
+                <br /><span>{c.tagline}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  );
+}
 
 type Faq = { q: string; a: string };
 type PageData = {
@@ -238,6 +270,7 @@ export default function SeoLanding({ route, onStart }: { route: string; onStart:
     <section className="seo-grid">{d.cards.map(c => <article className="seo-card" key={c.title}><h2>{c.title}</h2><p>{c.body}</p></article>)}</section>
     <section className="seo-faq" aria-labelledby="how-it-works-heading"><h2 id="how-it-works-heading">How it works</h2><ol>{d.steps.map(step => <li key={step.title}><strong>{step.title}.</strong> {step.body}</li>)}</ol></section>
     <section className="seo-faq" aria-labelledby="faq-heading"><h2 id="faq-heading">Frequently asked questions</h2>{d.faqs.map(f => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}</section>
+    {route === '/resume-templates' && <TemplateIndex />}
     <RelatedLinks route={route} />
   </>;
 }

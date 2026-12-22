@@ -79,6 +79,19 @@ const growthRoutes = [
   '/guides/resume-summary-examples',
   '/guides/resume-skills-guide',
   '/guides/fresher-resume-guide',
+  // Pilot-10 template pages (Model B static HTML). Full launch extends this
+  // list to all 50 ids. Guard checks: exactly 1 H1, title ≤ 60, no noindex,
+  // canonical exactly ${ORIGIN}${route}.
+  '/resume-templates/ats-sterling',
+  '/resume-templates/it-sidebar',
+  '/resume-templates/data-bars',
+  '/resume-templates/corp-boardroom',
+  '/resume-templates/sales-panelband',
+  '/resume-templates/care-sidebar',
+  '/resume-templates/edu-chalk',
+  '/resume-templates/creative-spine',
+  '/resume-templates/lead-serif',
+  '/resume-templates/fresher-portrait',
 ];
 
 function fileFor(route) {
