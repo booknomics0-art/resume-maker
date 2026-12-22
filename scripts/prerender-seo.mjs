@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Hub template index — same data as SeoLanding.tsx (src/lib/templateHub.ts).
 // Bundled here so the crawler-visible static hub contains the same 50 cards
-// (10 live links, 40 "Page coming soon", no dead links).
+// (all 50 live links, no dead links).
 const hubTmp = path.resolve('tests/.tmp');
 fs.mkdirSync(hubTmp, { recursive: true });
 const hubEntry = path.join(hubTmp, 'hub-entry.ts');

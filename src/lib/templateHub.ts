@@ -2,26 +2,65 @@
 // hub card index, shared by the React hub (SeoLanding.tsx) and the static
 // prerender (scripts/prerender-seo.mjs, via esbuild).
 //
-// Pilot scope: only PILOT_TEMPLATE_IDS have live pages yet. The other 40
-// cards render as "Page coming soon" with NO link — never a dead link.
-// When the full launch lands, extend PILOT_TEMPLATE_IDS to all 50 ids.
+// All 50 templates have live pages, so every card links to its page with a
+// plain <a href> — no "coming soon" cards, never a dead link.
 
 import { CATEGORY_META, CATEGORY_ORDER, LAYOUT_META, TEMPLATES } from './templates';
 
-export const PILOT_TEMPLATE_IDS: string[] = [
+export const TEMPLATE_IDS: string[] = [
   'ats-sterling',
+  'ats-ink',
+  'ats-ledger',
+  'ats-numbered',
+  'ats-grid',
   'it-sidebar',
+  'it-masthead',
+  'it-timeline',
+  'it-soft',
+  'it-monogram',
   'data-bars',
+  'data-grid',
+  'data-spine',
+  'data-banner',
+  'data-soft',
   'corp-boardroom',
+  'corp-tint',
+  'corp-classic',
+  'corp-metro',
+  'corp-portrait',
   'sales-panelband',
+  'sales-band',
+  'sales-masthead',
+  'sales-timeline',
+  'sales-studio',
   'care-sidebar',
+  'care-compact',
+  'care-spine',
+  'care-panelband',
+  'care-monogram',
   'edu-chalk',
+  'edu-minimal',
+  'edu-editorial',
+  'edu-banner',
+  'edu-soft',
   'creative-spine',
+  'creative-masthead',
+  'creative-classic',
+  'creative-tint',
+  'creative-panelband',
   'lead-serif',
+  'lead-metro',
+  'lead-ledger',
+  'lead-portrait',
+  'lead-split',
   'fresher-portrait',
+  'fresher-timeline',
+  'fresher-studio',
+  'fresher-spine',
+  'fresher-bars',
 ];
 
-export const PILOT_TEMPLATE_SET = new Set(PILOT_TEMPLATE_IDS);
+export const TEMPLATE_SET = new Set(TEMPLATE_IDS);
 
 export interface HubCard {
   id: string;
@@ -52,7 +91,7 @@ export function hubIndexData(): HubCategory[] {
       familyLabel: LAYOUT_META[t.layout].label,
       paletteName: t.paletteName,
       tagline: t.tagline,
-      live: PILOT_TEMPLATE_SET.has(t.id),
+      live: TEMPLATE_SET.has(t.id),
     })),
   }));
 }
@@ -69,10 +108,9 @@ export function hubIndexHtml(): string {
       const link = c.live
         ? `<a href="/resume-templates/${c.id}">${escapeHtml(c.name)}</a>`
         : `<span>${escapeHtml(c.name)}</span>`;
-      const status = c.live ? '' : ' <span class="hub-soon">Page coming soon</span>';
-      return `<li>${link} — ${escapeHtml(c.familyLabel)} · ${escapeHtml(c.paletteName)}${status}<br><span>${escapeHtml(c.tagline)}</span></li>`;
+      return `<li>${link} — ${escapeHtml(c.familyLabel)} · ${escapeHtml(c.paletteName)}<br><span>${escapeHtml(c.tagline)}</span></li>`;
     }).join('');
     return `<section id="${g.id}"><h3>${escapeHtml(g.label)}</h3><p>${escapeHtml(g.blurb)}</p><ul>${cards}</ul></section>`;
   }).join('');
-  return `<section><h2>Browse all 50 templates</h2><p>Ten template pages are live now — one per category. The remaining forty pages are coming soon; every template below is free in the builder today.</p>${groups}</section>`;
+  return `<section><h2>Browse all 50 templates</h2><p>All fifty template pages are live — five per category. Every template below is free in the builder today.</p>${groups}</section>`;
 }

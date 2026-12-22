@@ -48,17 +48,21 @@ ok('sitemap contains no duplicate URLs', (() => {
   return urls.length === new Set(urls).size;
 })());
 
-// ---- Template pages pilot (Model B static HTML) ---------------------------
+// ---- Template pages (Model B static HTML, all 50) -------------------------
 import { existsSync } from 'node:fs';
-const pilotIds = ['ats-sterling', 'it-sidebar', 'data-bars', 'corp-boardroom', 'sales-panelband', 'care-sidebar', 'edu-chalk', 'creative-spine', 'lead-serif', 'fresher-portrait'];
+const templateIds = ['ats-sterling', 'ats-ink', 'ats-ledger', 'ats-numbered', 'ats-grid', 'it-sidebar', 'it-masthead', 'it-timeline', 'it-soft', 'it-monogram', 'data-bars', 'data-grid', 'data-spine', 'data-banner', 'data-soft', 'corp-boardroom', 'corp-tint', 'corp-classic', 'corp-metro', 'corp-portrait', 'sales-panelband', 'sales-band', 'sales-masthead', 'sales-timeline', 'sales-studio', 'care-sidebar', 'care-compact', 'care-spine', 'care-panelband', 'care-monogram', 'edu-chalk', 'edu-minimal', 'edu-editorial', 'edu-banner', 'edu-soft', 'creative-spine', 'creative-masthead', 'creative-classic', 'creative-tint', 'creative-panelband', 'lead-serif', 'lead-metro', 'lead-ledger', 'lead-portrait', 'lead-split', 'fresher-portrait', 'fresher-timeline', 'fresher-studio', 'fresher-spine', 'fresher-bars'];
+// data-spine / care-spine are hidden from the editor picker (see
+// TemplateGallery REMOVED_TEMPLATE_IDS): their builder note says so instead
+// of telling the reader to pick the template in the Design step.
+const hiddenFromPicker = new Set(['data-spine', 'care-spine']);
 const content = readFileSync(join(root, 'scripts', 'template-pages-content.mjs'), 'utf8');
 const generator = readFileSync(join(root, 'scripts', 'generate-template-pages.mjs'), 'utf8');
 const hub = readFileSync(join(root, 'src', 'lib', 'templateHub.ts'), 'utf8');
 const finalize = readFileSync(join(root, 'scripts', 'finalize-seo-p0.mjs'), 'utf8');
 const vercel = readFileSync(join(root, 'vercel.json'), 'utf8');
 
-for (const id of pilotIds) {
-  ok(`template page ${id} has pilot copy`, content.includes(`id: '${id}'`));
+for (const id of templateIds) {
+  ok(`template page ${id} has copy`, content.includes(`id: '${id}'`));
   ok(`template page ${id} screenshot exists`, existsSync(join(root, 'public', 'template-previews', `${id}.webp`)));
   ok(`template page ${id} generated HTML exists`, existsSync(join(root, 'public', 'resume-templates', id, 'index.html')));
   ok(`template page ${id} is in sitemap`, sitemap.includes(`https://www.resumemakery.com/resume-templates/${id}`));
@@ -69,19 +73,22 @@ for (const id of pilotIds) {
   ok(`template page ${id} has self-canonical`, html.includes(`<link rel="canonical" href="https://www.resumemakery.com/resume-templates/${id}">`));
   ok(`template page ${id} has FAQPage + BreadcrumbList schema`, html.includes('"FAQPage"') && html.includes('"BreadcrumbList"'));
   ok(`template page ${id} has CTA link`, html.includes(`href="/editor/new?template=${id}"`));
-  ok(`template page ${id} has honest fallback copy (no preselection promise)`, html.includes('then pick') && html.includes('in the Design step'));
+  ok(`template page ${id} has honest fallback copy (no preselection promise)`, hiddenFromPicker.has(id)
+    ? html.includes('not listed in the template picker')
+    : html.includes('then pick') && html.includes('in the Design step'));
   ok(`template page ${id} labels the preview as a fictional sample`, html.includes('fictional sample') || html.includes('fictional details'));
   ok(`template page ${id} has no script except JSON-LD`, html && (html.match(/<script/gi) || []).length === 1);
 }
-ok('sitemap has 32 unique URLs (22 existing + 10 pilot)', (() => {
+ok('sitemap has 72 unique URLs (22 existing + 50 template pages)', (() => {
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  return urls.length === 32 && urls.length === new Set(urls).size;
+  return urls.length === 72 && urls.length === new Set(urls).size;
 })());
 ok('generator enforces the 600-word floor', generator.includes('WORD_FLOOR = 600'));
 ok('generator enforces distinct quick answers', generator.includes('quick answer duplicates'));
 ok('generator enforces the FAQ overlap cap', generator.includes('share ${shared.length} FAQ questions'));
-ok('hub index covers all 50 templates (10 live, 40 coming soon)', hub.includes('PILOT_TEMPLATE_IDS') && hub.includes('Page coming soon'));
-ok('hub React side links pilot pages with plain anchors (no navigate)', landing.includes('TemplateIndex') && !landing.includes("navigate('/resume-templates/"));
+ok('generator emits each screenshot at its real height (no hardcoded 1123)', generator.includes('webpDimensions') && !generator.includes('height="1123"'));
+ok('hub index covers all 50 templates, all live, zero coming soon', hub.includes('TEMPLATE_IDS') && !hub.includes('Page coming soon'));
+ok('hub React side links all 50 pages with plain anchors (no navigate)', landing.includes('TemplateIndex') && !landing.includes("navigate('/resume-templates/"));
 ok('prerender injects the hub index for /resume-templates', prerender.includes('hubIndexHtml') && prerender.includes("route === '/resume-templates'"));
 ok('vercel has the template wildcard rewrite above the catch-all', vercel.includes('"/resume-templates/:slug"') && vercel.indexOf('/resume-templates/:slug') < vercel.indexOf('{ "source": "/(.*)", "destination": "/index.html" }'));
 ok('seo.ts has the defensive early return for template slugs', seo.includes("startsWith('/resume-templates/')"));
@@ -91,8 +98,8 @@ ok('template pages are NOT added to PUBLIC in seo.ts (Model B)', !seo.includes('
 const hubDist = join(root, 'dist', 'resume-templates', 'index.html');
 if (existsSync(hubDist)) {
   const hubHtml = readFileSync(hubDist, 'utf8');
-  ok('hub static HTML contains all 10 pilot links', pilotIds.every((id) => hubHtml.includes(`href="/resume-templates/${id}"`)));
-  ok('hub static HTML marks the other 40 as coming soon', (hubHtml.match(/Page coming soon/g) || []).length === 40);
+  ok('hub static HTML contains all 50 template links', templateIds.every((id) => hubHtml.includes(`href="/resume-templates/${id}"`)));
+  ok('hub static HTML has zero coming-soon cards', !hubHtml.includes('Page coming soon'));
 }
 
 process.exit(checks(out) ? 0 : 1);

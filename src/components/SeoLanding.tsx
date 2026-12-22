@@ -1,15 +1,15 @@
 import { navigate } from '../lib/navigation';
 import { hubIndexData } from '../lib/templateHub';
 
-// Hub-only: the 50-card template index. Pilot pages link to their new static
-// pages with a PLAIN <a href> (full page load — never navigate(), which would
-// mount the SPA over a static URL). The other 40 cards show "Page coming
-// soon" with NO link. Title/description/H1 of the hub stay unchanged.
+// Hub-only: the 50-card template index. All 50 pages link to their new
+// static pages with a PLAIN <a href> (full page load — never navigate(),
+// which would mount the SPA over a static URL). Title/description/H1 of
+// the hub stay unchanged.
 function TemplateIndex() {
   return (
     <section className="seo-faq" aria-labelledby="browse-all-templates-heading">
       <h2 id="browse-all-templates-heading">Browse all 50 templates</h2>
-      <p>Ten template pages are live now — one per category. The remaining forty pages are coming soon; every template below is free in the builder today.</p>
+      <p>All fifty template pages are live — five per category. Every template below is free in the builder today.</p>
       {hubIndexData().map((g) => (
         <div key={g.id} id={g.id}>
           <h3>{g.label}</h3>
@@ -21,7 +21,6 @@ function TemplateIndex() {
                   ? <a href={`/resume-templates/${c.id}`}>{c.name}</a>
                   : <span>{c.name}</span>}
                 {' — '}{c.familyLabel} · {c.paletteName}
-                {!c.live && <> <span>Page coming soon</span></>}
                 <br /><span>{c.tagline}</span>
               </li>
             ))}

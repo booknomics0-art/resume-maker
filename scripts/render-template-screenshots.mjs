@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
- * Renders one WebP screenshot per pilot template from the real Preview.tsx
+ * Renders one WebP screenshot per template from the real Preview.tsx
  * (same SSR path as scripts/render-templates.mjs), via headless Chromium.
  *
  *   node scripts/render-template-screenshots.mjs
- *     → public/template-previews/<id>.webp  (794x1123, quality 80)
+ *     → public/template-previews/<id>.webp  (794 wide, quality 80; height
+ *       varies by layout, 1123–1475 — the page generator reads each file's
+ *       real height from its WebP header, so never hardcode 1123)
  *
  * Run on a dev machine and COMMIT the WebPs — the Vercel build must never
  * depend on Chromium being available. The page generator fails the build if
@@ -16,8 +18,8 @@
  * misrepresents category templates (a nurse / teacher / analyst preview
  * showing a marketing manager). Every template page therefore carries a
  * "fictional sample" label, and 10 per-category fixtures are the first
- * content follow-up after the pilot. Never present the fixture as a real
- * person's resume.
+ * content follow-up after the 50-page launch. Never present the fixture as a
+ * real person's resume.
  *
  * FORBIDDEN: do not crop public/template-preview.html (0.34-scale review
  * aid, ~270px wide) and do not use any designed gallery graphic (none
@@ -30,8 +32,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
-import { PILOT_CONTENT } from './template-pages-content.mjs';
-const PILOT_TEMPLATE_IDS = PILOT_CONTENT.map((c) => c.id);
+import { TEMPLATE_CONTENT } from './template-pages-content.mjs';
+const TEMPLATE_IDS = TEMPLATE_CONTENT.map((c) => c.id);
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tmp = join(root, 'tests', '.tmp');
@@ -127,7 +129,7 @@ const css = [
   join(root, 'src', 'templates.css'),
 ].map((f) => readFileSync(f, 'utf8')).join('\n');
 
-const ids = process.argv[2] ? process.argv[2].split(',') : PILOT_TEMPLATE_IDS;
+const ids = process.argv[2] ? process.argv[2].split(',') : TEMPLATE_IDS;
 for (const id of ids) {
   const t = templateById(id);
   if (!t || t.id !== id) throw new Error(`[screenshots] unknown template id: ${id}`);
@@ -161,7 +163,7 @@ try {
     const out = join(outDir, `${id}.webp`);
     writeFileSync(out, shot);
     const kb = (shot.length / 1024).toFixed(1);
-    console.log(`✓ ${id}.webp — ${kb} KB`);
+    console.log(`✓ ${id}.webp — ${kb} KB, sheet ${Math.round(box.width)}x${Math.round(box.height)}`);
     if (shot.length > MAX_BYTES) failures.push(`${id}: ${kb} KB exceeds 120 KB budget`);
     await page.close();
   }
