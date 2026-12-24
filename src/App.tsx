@@ -17,7 +17,7 @@ const TermsPage = lazy(() => import('./components/LegalPages').then((m) => ({ de
 const DisclaimerPage = lazy(() => import('./components/LegalPages').then((m) => ({ default: m.DisclaimerPage })));
 const CookiePage = lazy(() => import('./components/LegalPages').then((m) => ({ default: m.CookiePage })));
 const EulaPage = lazy(() => import('./components/LegalPages').then((m) => ({ default: m.EulaPage })));
-import { currentUser, logout, setLocalSession, isOfflineSession, type User } from './lib/auth';
+import { currentUser, logout, scrubLegacyLocalCredentials, setLocalSession, type User } from './lib/auth';
 import { initSecurity } from './lib/security';
 import { cloudEnabled } from './lib/supabase';
 import { cloudBootAuth, cloudCurrentUser, cloudResumeGoogleStart, touchProfile } from './lib/cloud';
@@ -119,6 +119,10 @@ export default function App() {
     if (!cloudEnabled()) return;
     let cancelled = false;
     (async () => {
+      // Security fix, 2026-12-24: wipe any local credential store left by
+      // the old offline-account build (reversible btoa passwords). Runs on
+      // every load, before any auth check. Saved resumes are untouched.
+      scrubLegacyLocalCredentials();
       // Was this page opened as an OAuth callback? Finish it before anything
       // else. `cloudBootAuth()` resolves one shared promise per page load, so a
       // React StrictMode double-mount cannot burn the single-use code twice and
@@ -152,10 +156,10 @@ export default function App() {
         void touchProfile();
         await syncWithCloud();
         claimGuestDraft();
-      } else if (currentUser() && !isOfflineSession()) {
-        // A local session without its cloud session must sign in again —
-        // unless it was an intentional offline fallback (cloud unreachable at
-        // signup/login). Those stay so the user is never locked out of ResumeMakery.
+      } else if (currentUser()) {
+        // A mirrored session without its live cloud session must sign in
+        // again. The mirror is display-only, never a credential — there is
+        // no offline-fallback session any more (removed 2026-12-24).
         logout();
         setUser(null);
       }

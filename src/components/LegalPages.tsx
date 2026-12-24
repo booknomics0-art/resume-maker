@@ -261,7 +261,7 @@ export function PrivacyPage() {
           <tbody>
             <tr><td><code>sb-*-auth-token</code></td><td>localStorage</td><td>Keeps you signed in to your ResumeMakery account (Supabase Auth)</td><td>Until logout or 7 days idle</td></tr>
             <tr><td><code>craftcv.session.v2</code></td><td>localStorage</td><td>Local session mirror (so the UI knows who is signed in synchronously)</td><td>Until logout</td></tr>
-            <tr><td><code>craftcv.users.v2</code></td><td>localStorage</td><td>Local account record (offline-fallback mode)</td><td>Until you clear browser data</td></tr>
+            <tr><td><code>craftcv.session.user.v2</code></td><td>localStorage</td><td>Display record for the signed-in cloud account (name and email only — never a password)</td><td>Until logout</td></tr>
             <tr><td><code>craftcv.resumes.v1</code></td><td>localStorage</td><td>Offline copy of your resumes (so the app loads instantly)</td><td>Until cleared</td></tr>
             <tr><td><code>craftcv.audit.v2</code></td><td>localStorage</td><td>Local security log (rate limiting)</td><td>Rolling 200 entries</td></tr>
             <tr><td><code>craftcv.ai.*</code></td><td>localStorage</td><td>Your optional AI webhook settings</td><td>Until cleared</td></tr>
@@ -489,6 +489,7 @@ export function CookiePage() {
           <tbody>
             <tr><td>sb-*-auth-token</td><td>localStorage</td><td>Keeps you signed in to your ResumeMakery account (Supabase Auth)</td><td>Until logout</td></tr>
             <tr><td>craftcv.session.v2</td><td>localStorage</td><td>Local session mirror</td><td>Until logout</td></tr>
+            <tr><td>craftcv.session.user.v2</td><td>localStorage</td><td>Display record for the signed-in cloud account (name and email only)</td><td>Until logout</td></tr>
             <tr><td>craftcv.resumes.v1</td><td>localStorage</td><td>Offline copy of your resumes</td><td>Until deleted</td></tr>
             <tr><td>craftcv.audit.v2</td><td>localStorage</td><td>Local security log (rate limiting)</td><td>Rolling 200 entries</td></tr>
             <tr><td>craftcv.ai.*</td><td>localStorage</td><td>Your optional AI webhook settings</td><td>Until cleared</td></tr>

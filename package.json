@@ -21,7 +21,7 @@
     "test:pagination": "node tests/test-pagination.mjs",
     "seed:templates": "node scripts/seed-templates.mjs",
     "seed:templates:push": "node scripts/seed-templates.mjs --push",
-    "test:auth": "node tests/test-google-auth.mjs",
+    "test:auth": "node tests/test-google-auth.mjs && node tests/test-offline-auth-removed.mjs",
     "check:auth": "node scripts/check-google-auth.mjs",
     "apply:google": "node scripts/apply-google-provider.mjs",
     "test:templates": "node tests/test-templates.mjs",
