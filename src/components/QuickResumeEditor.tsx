@@ -3,6 +3,7 @@ import { emptyResume, uid, type Resume } from '../lib/types';
 import { draftResumeFor, importInfoFor } from '../lib/importDraft';
 import { loadResumes, sampleResume, upsertResume } from '../lib/store';
 import { navigate } from '../lib/navigation';
+import { getPdfClientToken } from '../lib/pdfClient';
 import { recordDownload } from '../lib/cloud';
 import { trackEvent } from '../lib/track';
 
@@ -415,10 +416,15 @@ export default function QuickResumeEditor({ id, onOpenGuided }: { id: string; on
 
       const response = await fetch('/api/pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-PDF-Client': getPdfClientToken() },
         body: JSON.stringify({ html: clone.outerHTML, css: collectPrintableCss(), title }),
       });
-      if (!response.ok) throw new Error(`PDF service returned ${response.status}`);
+      if (!response.ok) {
+        if (response.status === 429 || response.status === 503) {
+          throw new Error(await response.text() || 'Too many PDF downloads right now. Please wait a minute and try again.');
+        }
+        throw new Error(`PDF service returned ${response.status}`);
+      }
       const blob = await response.blob();
       if (blob.type !== 'application/pdf' || blob.size < 500) throw new Error('Invalid PDF returned');
       saveBlobAs(blob, `${title}.pdf`);
@@ -426,7 +432,8 @@ export default function QuickResumeEditor({ id, onOpenGuided }: { id: string; on
       trackEvent('download_quick_editor');
     } catch (error) {
       console.warn('Quick editor PDF failed', error);
-      setDownloadError('Direct PDF download failed. Your edits are saved — open the Guided editor and use its Download PDF button.');
+      const rateLimited = error instanceof Error && /too many|busy right now/i.test(error.message);
+      setDownloadError(rateLimited ? error.message : 'Direct PDF download failed. Your edits are saved — open the Guided editor and use its Download PDF button.');
     } finally {
       setDownloading(false);
     }

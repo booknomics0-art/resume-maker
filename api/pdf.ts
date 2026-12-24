@@ -1,5 +1,13 @@
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
+import {
+  checkPdfRateLimit,
+  clientIpFromHeaders,
+  hashIpForLog,
+  pdfClientTokenFromHeaders,
+  releasePdfSlot,
+  takePdfSlot,
+} from './rateLimit';
 
 const MAX_HTML_CHARS = 3_200_000;
 const MAX_CSS_CHARS = 900_000;
@@ -49,8 +57,35 @@ export default {
         headers: { Allow: 'POST' },
       });
     }
+    // Rate limit BEFORE parsing the body or launching Chromium: every
+    // generation is expensive, and counting must include malformed floods,
+    // not just well-formed requests. Guests are welcome (free PDF is the
+    // core product) — the limit is per caller, not per account. See
+    // api/rateLimit.ts for the buckets and their documented limits.
+    const ip = clientIpFromHeaders(request.headers);
+    const token = pdfClientTokenFromHeaders(request.headers);
+    const ipHash = hashIpForLog(ip);
+    const limit = checkPdfRateLimit(ip, token);
+    if (!limit.allowed) {
+      console.warn(JSON.stringify({ event: 'pdf_rate_limited', ipHash, token: token ? token.slice(0, 8) : null, reason: limit.reason, retryAfterSeconds: limit.retryAfterSeconds }));
+      const busy = limit.reason === 'busy';
+      return new Response(
+        busy
+          ? 'The PDF service is busy right now. Please wait a few seconds and try again.'
+          : 'Too many PDF downloads right now. Please wait a minute and try again.',
+        { status: busy ? 503 : 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } },
+      );
+    }
+    if (!takePdfSlot()) {
+      console.warn(JSON.stringify({ event: 'pdf_rate_limited', ipHash, token: token ? token.slice(0, 8) : null, reason: 'busy', retryAfterSeconds: 5 }));
+      return new Response('The PDF service is busy right now. Please wait a few seconds and try again.', {
+        status: 503,
+        headers: { 'Retry-After': '5' },
+      });
+    }
     let browser: Awaited<ReturnType<typeof puppeteer.launch>> | undefined;
     try {
+      console.info(JSON.stringify({ event: 'pdf_request', ipHash, token: token ? token.slice(0, 8) : null }));
       const body = await request.json().catch(() => null) as { html?: unknown; css?: unknown; title?: unknown } | null;
       const html = typeof body?.html === 'string' ? body.html : '';
       const css = typeof body?.css === 'string' ? body.css : '';
@@ -131,6 +166,7 @@ export default {
       console.error('PDF generation failed', error);
       return new Response('PDF generation failed.', { status: 500 });
     } finally {
+      releasePdfSlot();
       if (browser) await browser.close().catch(() => {});
     }
   },
