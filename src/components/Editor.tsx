@@ -6,6 +6,7 @@ import {
 } from '../lib/importDraft';
 import { fieldById } from '../lib/fields';
 import { navigate } from '../lib/navigation';
+import { getPdfClientToken } from '../lib/pdfClient';
 import { recordDownload } from '../lib/cloud';
 import { currentUser } from '../lib/auth';
 import {
@@ -196,7 +197,7 @@ export default function Editor({ id }: { id: string }) {
 
       const response = await fetch('/api/pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-PDF-Client': getPdfClientToken() },
         signal: controller.signal,
         body: JSON.stringify({
           html: sheet.outerHTML,
@@ -204,7 +205,12 @@ export default function Editor({ id }: { id: string }) {
           title: clean,
         }),
       });
-      if (!response.ok) throw new Error(`PDF service returned ${response.status}`);
+      if (!response.ok) {
+        if (response.status === 429 || response.status === 503) {
+          throw new Error(await response.text() || 'Too many PDF downloads right now. Please wait a minute and try again.');
+        }
+        throw new Error(`PDF service returned ${response.status}`);
+      }
 
       const blob = await response.blob();
       if (blob.type !== 'application/pdf' || blob.size < 500) {
@@ -231,7 +237,9 @@ export default function Editor({ id }: { id: string }) {
       console.warn('Direct PDF download unavailable.', error);
       const message = error?.name === 'AbortError'
         ? 'PDF generation timed out. Please try again, or use Print / Save as PDF.'
-        : 'The PDF could not be downloaded automatically. Try again or use Print / Save as PDF.';
+        : (typeof error?.message === 'string' && /too many|busy right now/i.test(error.message)
+          ? error.message
+          : 'The PDF could not be downloaded automatically. Try again or use Print / Save as PDF.');
       setPdfError(message);
       setPdfNotice('');
       trackEvent('download_failed');

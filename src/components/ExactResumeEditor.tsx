@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { importInfoFor } from '../lib/importDraft';
 import { claimPendingOriginal, loadOriginalDocument, type OriginalDocumentRecord } from '../lib/originalDocument';
 import { navigate } from '../lib/navigation';
+import { getPdfClientToken } from '../lib/pdfClient';
 
 type Align = 'left' | 'center' | 'right';
 type ViewMode = 'original' | 'edit';
@@ -518,7 +519,7 @@ export default function ExactResumeEditor({ id, onOpenGuided }: { id: string; on
       const title = `edited-${source.name.replace(/\.[^.]+$/, '') || 'resume'}`;
       const response = await fetch('/api/pdf', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-PDF-Client': getPdfClientToken() },
         body: JSON.stringify({ html, css, title }),
       });
       if (!response.ok) throw new Error(await response.text() || 'Could not generate the edited PDF.');

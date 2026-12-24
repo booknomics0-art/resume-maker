@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { importInfoFor } from '../lib/importDraft';
 import { claimPendingOriginal, loadOriginalDocument, type OriginalDocumentRecord } from '../lib/originalDocument';
 import { navigate } from '../lib/navigation';
+import { getPdfClientToken } from '../lib/pdfClient';
 
 type Align = 'left' | 'center' | 'right';
 
@@ -501,7 +502,7 @@ export default function PremiumPdfEditorExact({ id, onOpenGuided, onOpenExact }:
       if (html.length > 3_000_000) throw new Error('This edited file is too large for a safe export. Try fewer edits.');
       const css = `${pageRules}*{box-sizing:border-box}html,body,.print-root{margin:0;padding:0;background:#fff}.premium-exact-print{position:relative;overflow:hidden;break-after:page;page-break-after:always}.premium-exact-print:last-child{break-after:auto;page-break-after:auto}.premium-exact-print>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}`;
       const title = `edited-${source.name.replace(/\.[^.]+$/, '') || 'resume'}`;
-      const response = await fetch('/api/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ html, css, title }) });
+      const response = await fetch('/api/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PDF-Client': getPdfClientToken() }, body: JSON.stringify({ html, css, title }) });
       if (!response.ok) throw new Error(await response.text() || 'Could not generate the edited PDF.');
       saveBlob(await response.blob(), `${title}.pdf`);
     } catch (e: any) {

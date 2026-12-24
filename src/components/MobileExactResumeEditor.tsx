@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { importInfoFor } from '../lib/importDraft';
 import { claimPendingOriginal, loadOriginalDocument, type OriginalDocumentRecord } from '../lib/originalDocument';
 import { navigate } from '../lib/navigation';
+import { getPdfClientToken } from '../lib/pdfClient';
 
 type Align = 'left' | 'center' | 'right';
 type Mode = 'view' | 'edit';
@@ -342,7 +343,7 @@ export default function MobileExactResumeEditor({ id, onOpenGuided }: { id: stri
       const css = `@page{size:A4;margin:0}*{box-sizing:border-box}html,body,.print-root{margin:0;padding:0;background:#fff}.mobile-exact-print{position:relative;width:210mm;height:297mm;overflow:hidden;page-break-after:always}.mobile-exact-print:last-child{page-break-after:auto}.mobile-exact-print>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}`;
       const title = `edited-${source.name.replace(/\.[^.]+$/, '') || 'resume'}`;
       const response = await fetch('/api/pdf', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-PDF-Client': getPdfClientToken() },
         body: JSON.stringify({ html, css, title }),
       });
       if (!response.ok) throw new Error(await response.text() || 'Could not generate edited PDF.');
