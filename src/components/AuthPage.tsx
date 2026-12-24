@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { login, signup, setLocalSession, markOfflineSession } from '../lib/auth';
+import { setLocalSession } from '../lib/auth';
 import { cloudEnabled, SUPABASE_KEY_MALFORMED } from '../lib/supabase';
 import {
   cloudSignIn, cloudSignUp, cloudStartGoogleSignIn,
@@ -10,7 +10,6 @@ import { hasAuthCallback, withGoogleStart } from '../lib/authRedirect';
 import { providerStateNote, type GoogleAuthIssue, type GoogleProviderState } from '../lib/googleAuth';
 import { guestAuthPending } from '../lib/guestAccess';
 import { syncWithCloud } from '../lib/store';
-import { trackEvent } from '../lib/track';
 import GoogleSetupPanel from './GoogleSetupPanel';
 import Footer from './Footer';
 
@@ -106,23 +105,14 @@ export default function AuthPage({ onAuth, notice }: { onAuth: () => void; notic
   }, []);
 
   /**
-   * Local (browser-only) account — used when Supabase is unreachable, or when
-   * cloud is not configured at all. `offlineFallback` marks the session so a
-   * later page load does not wipe it just because there is no cloud token.
+   * Security fix, 2026-12-24: there is no local-account fallback any more.
+   * Accounts are cloud-only (Supabase). When the cloud cannot be reached,
+   * sign-in/sign-up fail closed with a clear message instead of minting a
+   * browser-only account whose password would live in localStorage. Guest
+   * resume editing stays account-free, and locally saved resumes are safe.
    */
-  const finishLocal = (res: { ok: boolean; error?: string }, asSignup: boolean, offlineFallback = false) => {
-    if (res.ok) {
-      clearPendingFlow();
-      setGoogleIssue(null);
-      setShowSetup(false);
-      if (offlineFallback) markOfflineSession();
-      if (asSignup) trackEvent('signup');
-      onAuth();
-      return true;
-    }
-    setError(res.error || 'Something went wrong.');
-    return false;
-  };
+  const cloudUnreachableMessage =
+    'Could not reach the sign-in service. Check your internet and try again — your resume draft is safe in this browser, and you can keep editing as a guest meanwhile.';
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -134,25 +124,15 @@ export default function AuthPage({ onAuth, notice }: { onAuth: () => void; notic
 
     if (cloudEnabled()) {
       // Cloud account (Supabase Auth) — resumes sync across devices.
-      // If Supabase cannot be reached (network / paused project / offline), fall
-      // back to a local account so the user is never locked out of the app.
+      // If Supabase cannot be reached, fail closed: no local account is
+      // created (see the note above `cloudUnreachableMessage`).
       setBusy(true);
       try {
         if (mode === 'signup') {
           if (!cleanName) { setError('Please enter your name.'); return; }
           const res = await cloudSignUp(cleanName, cleanEmail, pass);
           if (!res.ok) {
-            if (res.unreachable) {
-              const local = signup(cleanName, cleanEmail, pass);
-              if (local.ok) {
-                setInfo('Signed up offline — cloud is unreachable right now. Your account is saved in this browser; it will sync when the connection returns.');
-                finishLocal(local, true, true);
-                return;
-              }
-              setError(local.error || res.error || 'Sign up failed.');
-              return;
-            }
-            setError(res.error || 'Sign up failed.');
+            setError(res.unreachable ? cloudUnreachableMessage : (res.error || 'Sign up failed.'));
             return;
           }
           if (res.needsConfirm) {
@@ -167,21 +147,7 @@ export default function AuthPage({ onAuth, notice }: { onAuth: () => void; notic
         } else {
           const res = await cloudSignIn(cleanEmail, pass);
           if (!res.ok) {
-            if (res.unreachable) {
-              const local = login(cleanEmail, pass);
-              if (local.ok) {
-                setInfo('Signed in offline — cloud is unreachable right now. Your local account works in this browser.');
-                finishLocal(local, false, true);
-                return;
-              }
-              // No local account either — offer a clear path instead of a raw network error.
-              setError(
-                local.error
-                  || 'Could not reach the cloud sign-in service. Check your internet, or create an account (Sign up) to use ResumeMakery offline in this browser.',
-              );
-              return;
-            }
-            setError(res.error || 'Login failed.');
+            setError(res.unreachable ? cloudUnreachableMessage : (res.error || 'Login failed.'));
             return;
           }
           clearPendingFlow();
@@ -197,9 +163,12 @@ export default function AuthPage({ onAuth, notice }: { onAuth: () => void; notic
       }
       return;
     }
-    // Offline / demo mode — local account in this browser only.
-    const res = mode === 'signup' ? signup(cleanName, cleanEmail, pass) : login(cleanEmail, pass);
-    finishLocal(res, mode === 'signup');
+    // No cloud configured in this build — there is no local-account mode
+    // any more (see the note above `cloudUnreachableMessage`). The first
+    // resume is still account-free via guest editing on the landing page.
+    setError(
+      'Sign-in is not configured in this build — accounts run through Supabase, and no Supabase project is set. You can still build a resume as a guest from the home page.',
+    );
   };
 
   /**
@@ -329,15 +298,15 @@ export default function AuthPage({ onAuth, notice }: { onAuth: () => void; notic
                 <b>Cloud sign-in is unavailable in this build.</b>
                 <div style={{ marginTop: 4 }}>
                   The Supabase anon key in this deployment does not look valid (it is missing, truncated, or rotated).
-                  Cloud features are paused — email + password still works offline in this browser. To restore cloud sign-in,
-                  set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in your hosting platform
+                  Sign-in is paused until this is fixed — accounts are cloud-only and are never stored in this browser.
+                  To restore cloud sign-in, set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in your hosting platform
                   (Vercel → Settings → Environment Variables) using a fresh anon key from the Supabase dashboard, then redeploy.
                 </div>
               </div>
             )}
             {!cloudEnabled() && !SUPABASE_KEY_MALFORMED && (
               <div className="hint" style={{ fontSize: 11.5, textAlign: 'center' }}>
-                Offline mode — account & resumes stay in this browser. Cloud sync turns on once Supabase is configured.
+                Sign-in needs Supabase — resumes still work in this browser as a guest. Cloud sync turns on once Supabase is configured.
               </div>
             )}
 

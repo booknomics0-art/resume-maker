@@ -212,7 +212,7 @@ export function classifyAuthError(raw: string, extra: { code?: string; status?: 
       code: 'cloud_missing',
       title: 'Google login needs the cloud account',
       message: 'Google sign-in runs through Supabase, and this build has no Supabase project configured.',
-      hint: 'Use email + password (offline mode) or set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then reload.',
+      hint: 'Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY, then reload. Sign-in is cloud-only — there is no offline account mode.',
       showSetup: false,
     });
   }
@@ -241,7 +241,7 @@ export function classifyAuthError(raw: string, extra: { code?: string; status?: 
       message:
         'The Supabase project answered with “Invalid API key”. That means the anon key shipped in this build no longer matches the project — usually because the key was rotated in Supabase, the project is paused, or the build is pointing at the wrong Supabase URL.',
       hint:
-        'Two fixes — try them in order: (1) Open the Supabase dashboard for this project — Project Settings → API — and confirm the project is not paused. If it is paused, restore it and reload. (2) Re-copy the anon key from Project Settings → API and update VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY in your hosting platform (Vercel → Settings → Environment Variables, or Netlify → Site settings → Environment), then redeploy. Email + password still works offline while you fix it.',
+        'Two fixes — try them in order: (1) Open the Supabase dashboard for this project — Project Settings → API — and confirm the project is not paused. If it is paused, restore it and reload. (2) Re-copy the anon key from Project Settings → API and update VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY in your hosting platform (Vercel → Settings → Environment Variables, or Netlify → Site settings → Environment), then redeploy. Sign-in stays paused until this is fixed — accounts are cloud-only.',
       showSetup: true,
     });
   }
@@ -433,7 +433,7 @@ export function classifyAuthError(raw: string, extra: { code?: string; status?: 
       code: 'network',
       title: 'Could not reach the sign-in service',
       message: 'The request to Supabase did not complete — usually a connection problem or an offline device.',
-      hint: 'Check your internet connection and try again. Email + password keeps working offline.',
+      hint: 'Check your internet connection and try again. Your resume draft is safe in this browser meanwhile.',
       showSetup: false,
     });
   }
