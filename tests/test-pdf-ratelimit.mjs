@@ -115,6 +115,7 @@ t('IP log hash is stable and never the raw IP', hashIpForLog('203.0.113.7') === 
 import { readFileSync } from 'node:fs';
 const pdfTs = readFileSync(join(root, 'api', 'pdf.ts'), 'utf8');
 t('api/pdf.ts calls checkPdfRateLimit before parsing the body', pdfTs.indexOf('checkPdfRateLimit') !== -1 && pdfTs.indexOf('checkPdfRateLimit') < pdfTs.indexOf('request.json()'));
+t('api/pdf.ts imports the limiter with a .js extension (Vercel/Node ESM needs it)', pdfTs.includes("from './rateLimit.js'"));
 t('api/pdf.ts answers 429 with Retry-After', pdfTs.includes('429') && pdfTs.includes('Retry-After'));
 t('api/pdf.ts releases the slot in finally', pdfTs.includes('releasePdfSlot()'));
 t('api/pdf.ts never logs a raw IP (hashed only)', !/console\.(info|warn|error)\([^)]*ip[^H]/.test(pdfTs) && pdfTs.includes('hashIpForLog'));

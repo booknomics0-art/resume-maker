@@ -38,7 +38,7 @@ export const PDF_MAX_IN_FLIGHT = 3;
 const MAX_BUCKETS = 5000;
 
 export type PdfLimitDecision =
-  | { allowed: true; retryAfterSeconds: 0 }
+  | { allowed: true; retryAfterSeconds: 0; reason: null }
   | { allowed: false; retryAfterSeconds: number; reason: 'token' | 'ip' | 'busy' };
 
 const tokenBuckets = new Map<string, number[]>();
@@ -95,7 +95,7 @@ export function checkPdfRateLimit(
   }
 
   ipBuckets.set(ipKey, [...ipHits, now]);
-  return { allowed: true, retryAfterSeconds: 0 };
+  return { allowed: true, retryAfterSeconds: 0, reason: null };
 }
 
 /** Call when a generation starts; always paired with `releasePdfSlot`. */

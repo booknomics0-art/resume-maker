@@ -7,7 +7,7 @@ import {
   pdfClientTokenFromHeaders,
   releasePdfSlot,
   takePdfSlot,
-} from './rateLimit';
+} from './rateLimit.js';
 
 const MAX_HTML_CHARS = 3_200_000;
 const MAX_CSS_CHARS = 900_000;
