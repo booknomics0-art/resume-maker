@@ -42,18 +42,16 @@ function injectHomepageVerifier(html) {
   return out;
 }
 
+// CSP now lives ONLY as an HTTP response header in vercel.json (single source
+// of truth). The old <meta http-equiv="Content-Security-Policy"> tag was removed
+// from index.html: two policies are enforced as their intersection, so
+// a stale meta tag could silently block scripts the header allows. If AdSense
+// needs a new domain allow-listed, edit the header in vercel.json — not this file.
+// This function is kept as a harmless no-op for old build outputs that still
+// carry a CSP meta tag.
 function allowAdsenseInCsp(html) {
   if (!html.includes('Content-Security-Policy')) return html;
-  let out = html;
-  out = out.replace(
-    "https://analytics.ahrefs.com; worker-src",
-    "https://analytics.ahrefs.com https://pagead2.googlesyndication.com https://tpc.googlesyndication.com; worker-src",
-  );
-  out = out.replace(
-    "https://analytics.ahrefs.com; frame-src 'self';",
-    "https://analytics.ahrefs.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://*.doubleclick.net; frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.doubleclick.net;",
-  );
-  return out;
+  return html;
 }
 
 function patch(file, transform) {

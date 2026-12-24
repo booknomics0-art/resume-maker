@@ -14,8 +14,7 @@
     <meta name="google-site-verification" content="yPMnBk4bsrRgVBZC6SrNPXsBvnJRL9yhpVUH7KBGteY" />
     <link rel="canonical" href="https://www.resumemakery.com/" />
 
-    <!-- Security policy. Analytics and auth endpoints used by the app are allow-listed. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://analytics.ahrefs.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.clarity.ms https://c.bing.com https://analytics.ahrefs.com; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <!-- Security headers (CSP, HSTS, CORS) are sent as HTTP response headers from vercel.json — the single source of truth. Do NOT add a CSP <meta> tag here: two policies are enforced as their intersection, so a stale meta tag could silently block scripts the header allows. -->
 
     <meta property="og:title" content="ResumeMakery — Free Professional Resume Builder | 50 Templates" />
     <meta property="og:description" content="Build or import a resume, check ATS job match, use 50 templates and download clean PDFs free with no watermark." />
