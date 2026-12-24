@@ -33,7 +33,7 @@
   "functions": {
     "api/pdf.ts": {
       "maxDuration": 60,
-      "includeFiles": "node_modules/@sparticuz/chromium/bin/**",
+      "includeFiles": ["node_modules/@sparticuz/chromium/bin/**", "api/rateLimit.js"],
       "excludeFiles": "{tests/**,docs/**,source/**,src/**,public/**,supabase/**,scripts/**,.github/**,README.md,netlify.toml}"
     }
   },
