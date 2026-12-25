@@ -17,50 +17,134 @@ function Shell({ title, sub, children }: { title: string; sub?: string; children
 }
 
 const UPDATED = 'Last updated: 30 September 2026';
+const UPDATED_LEGAL = 'Last updated: 25 December 2026';
 
 export function AboutPage() {
   return (
     <Shell title="About ResumeMakery" sub="Why this product exists — and who builds it">
-      <h3 className="mt0">Our mission</h3>
+      <h3 className="mt0">Why it exists</h3>
       <p>
-        Most people write a resume three or four times in their life, usually in a hurry, usually without help.
+        Most people write a resume only three or four times in their life, usually in a hurry and usually without help.
         ResumeMakery exists so that anyone — a fresher in Patna, a nurse in Kochi, a sales manager in Pune — can
-        produce a clean, honest, recruiter-ready resume in under ten minutes, without paying a rupee.
+        produce a clean, honest, recruiter-ready resume in under ten minutes, without paying a rupee. A good resume
+        should not depend on how much money you can spend on it.
+      </p>
+      <h3>What it does</h3>
+      <p>
+        ResumeMakery is a free ATS resume builder for India. You can build a resume from scratch or import an existing
+        one — a PDF, DOCX or TXT file, or even a photo of a printed resume — and the editor is pre-filled for you.
+        Compare the finished resume with a real job description to see which terms are covered and which are missing,
+        switch between 50 templates, and download a clean PDF with no watermark. A guest can build and download the
+        first PDF without an account; a free account saves your work so you can continue on any device.
       </p>
       <h3>What makes it different</h3>
       <ul>
         <li><b>Completely free.</b> Unlimited resumes, unlimited PDF downloads, every template, no watermark, no “Pro” tier, no trial trap. Ever.</li>
         <li><b>Field-aware guidance.</b> Ten career fields, each with real example summaries, bullet templates and skill lists drawn from Indian workplaces.</li>
         <li><b>A proper template library.</b> Dozens of professionally designed A4 layouts — sidebar, classic serif, minimal, photo header, timeline, monogram, infographic and more — all built in code so they print pixel-perfect.</li>
-        <li><b>Upload & edit.</b> Bring an existing PDF, DOCX or even a photo of a printed resume; we extract the text (with on-device OCR) and pre-fill the editor.</li>
+        <li><b>Upload &amp; edit.</b> Bring an existing PDF, DOCX or even a photo of a printed resume; we extract the text (with on-device OCR) and pre-fill the editor.</li>
         <li><b>Your data, your account.</b> Resumes are saved to your account so you can continue on any device. You can export or delete everything at any time.</li>
       </ul>
-      <h3>Who we are</h3>
+      <h3>Who builds it</h3>
       <p>
-        ResumeMakery is built by a small independent team in India. We are not funded by advertising and we do not sell user data.
-        Write to us at <b>hello@resumemakery.com</b>.
+        ResumeMakery was founded by Shivam Srivastav, an independent founder based in Delhi, India, and launched on
+        20 July 2026. It is a small independent project, built around one idea: the tools for getting a job should be
+        as accessible as the jobs themselves. There is no large company behind it and no outside investor setting the
+        direction.
       </p>
+      <h3>How it stays free</h3>
+      <p>
+        The builder is free and will stay free. To support running costs, ResumeMakery may show advertising in the
+        future; the Privacy Policy explains how advertising would work and that resume text is never sent to advertisers.
+        We do not sell user data. If advertising is ever introduced, the core builder, all templates and PDF downloads
+        remain free.
+      </p>
+      <h3>What it will not do</h3>
+      <p>
+        ResumeMakery cannot guarantee interviews, job offers or shortlisting — no tool can, because hiring decisions are
+        made by employers. ATS scores and job-description matching are diagnostic guidance, not a guarantee of ATS
+        passage, an interview or a job offer. Example summaries and bullets are starting points: always replace them
+        with your own facts before applying.
+      </p>
+      <h3>Contact</h3>
+      <p>
+        Questions, feedback and support requests go to <a href="mailto:support@resumemakery.com">support@resumemakery.com</a>.
+        We usually reply within 2–3 working days. Privacy questions go to{' '}
+        <a href="mailto:privacy@resumemakery.com">privacy@resumemakery.com</a> and legal questions to{' '}
+        <a href="mailto:legal@resumemakery.com">legal@resumemakery.com</a>.
+      </p>
+      <p>{UPDATED_LEGAL}</p>
     </Shell>
   );
 }
 
 export function ContactPage() {
   return (
-    <Shell title="Contact us" sub="We reply within 2 working days (Mon–Sat, 10am–6pm IST)">
+    <Shell title="Contact us" sub="We usually reply within 2–3 working days">
+      <h3 className="mt0">Email is how to reach us</h3>
+      <p>
+        ResumeMakery is an online service and email is the way to contact us. There is no phone support. Write to the
+        address that matches your question and include enough detail for us to help: your registered email address,
+        the page or feature involved, and what you were trying to do when the problem appeared.
+      </p>
       <div className="tbl-wrap">
         <table className="tbl">
           <tbody>
-            <tr><td><b>General & feedback</b></td><td style={{ wordBreak: 'break-all' }}>hello@resumemakery.com</td></tr>
+            <tr><td><b>General &amp; feedback</b></td><td style={{ wordBreak: 'break-all' }}>hello@resumemakery.com</td></tr>
             <tr><td><b>Support (bugs, import issues)</b></td><td style={{ wordBreak: 'break-all' }}>support@resumemakery.com</td></tr>
-            <tr><td><b>Privacy & data requests</b></td><td style={{ wordBreak: 'break-all' }}>privacy@resumemakery.com</td></tr>
+            <tr><td><b>Privacy &amp; data requests</b></td><td style={{ wordBreak: 'break-all' }}>privacy@resumemakery.com</td></tr>
             <tr><td><b>Legal</b></td><td style={{ wordBreak: 'break-all' }}>legal@resumemakery.com</td></tr>
           </tbody>
         </table>
       </div>
-      <div className="notice" style={{ marginTop: 14 }}>
-        <b>For support:</b> include your registered email, the browser you use, and a screenshot. If the problem is with an
-        uploaded file, attaching the file (with personal details blurred) speeds things up a lot.
-      </div>
+      <h3>Product support</h3>
+      <p>
+        For bugs, import problems, PDF download issues or anything that stops the builder working, email{' '}
+        <a href="mailto:support@resumemakery.com">support@resumemakery.com</a>. Include your registered email, the
+        browser you use, and a screenshot of the problem. If the issue is with an uploaded file, attaching the file
+        (with personal details blurred) speeds things up a lot.
+      </p>
+      <h3>Account help</h3>
+      <p>
+        For sign-in problems, account access, exporting your data or deleting your account, email{' '}
+        <a href="mailto:support@resumemakery.com">support@resumemakery.com</a>. If you cannot sign in, use the email
+        address you registered with so we can identify the account. Never send us your password or any one-time code.
+      </p>
+      <h3>Privacy and data requests</h3>
+      <p>
+        For access, correction, export or deletion of your personal data, email{' '}
+        <a href="mailto:privacy@resumemakery.com">privacy@resumemakery.com</a>. We acknowledge privacy requests within
+        7 days and resolve them within 30 days, as required by Indian law. You can also export or delete your data
+        yourself from Settings in the app.
+      </p>
+      <h3>Legal questions</h3>
+      <p>
+        For terms, licences, copyright or other legal matters, email{' '}
+        <a href="mailto:legal@resumemakery.com">legal@resumemakery.com</a>. For press, partnership or business
+        enquiries, email <a href="mailto:hello@resumemakery.com">hello@resumemakery.com</a>.
+      </p>
+      <h3>Feedback and ideas</h3>
+      <p>
+        Tell us what is missing: a template you need, a field that does not fit your profession, a guide that should
+        exist, or a correction to our content. Email <a href="mailto:hello@resumemakery.com">hello@resumemakery.com</a>.
+        We read every message, although we cannot reply to feature requests individually or promise a date. If you found
+        a mistake in a guide or a template, tell us the page address and the sentence that is wrong so we can fix
+        exactly that.
+      </p>
+      <h3>Before you write</h3>
+      <p>
+        Many questions are answered in the FAQ: how to download a PDF, how to import an old resume, and which template
+        to choose for an ATS portal. Two quick fixes solve most problems: review every imported field before applying,
+        and choose a single-column template for strict ATS portals. If the editor looks broken, try a hard refresh or
+        a different browser first — most display problems are local to the browser, not your account.
+      </p>
+      <h3>What email cannot do</h3>
+      <p>
+        We cannot review your resume by email — that is what the builder and the ATS checker are for. We cannot
+        guarantee a job outcome, contact an employer on your behalf, or recover a draft that was never saved or
+        exported. If a draft is lost, check whether you were signed in: guest drafts live only in the browser session.
+      </p>
+      <p>{UPDATED_LEGAL}</p>
     </Shell>
   );
 }
@@ -360,78 +444,98 @@ export function PrivacyPage() {
 
 export function TermsPage() {
   return (
-    <Shell title="Terms of Service" sub={UPDATED}>
+    <Shell title="Terms of Service" sub={UPDATED_LEGAL}>
       <h3 className="mt0">1. Agreement</h3>
       <p>
-        By creating an account or using ResumeMakery you agree to these Terms and our Privacy Policy. These form a binding agreement
-        under the Indian Contract Act, 1872. If you do not agree, please do not use the service.
+        By creating an account or using ResumeMakery you agree to these Terms and our Privacy Policy. Together they
+        form a binding agreement under the Indian Contract Act, 1872. If you do not agree, please do not use the
+        service. We may update these Terms when the service changes; the date above will change when we do, and
+        continued use after an update means you accept the new Terms.
       </p>
 
       <h3>2. The service</h3>
       <ul>
-        <li>ResumeMakery is a browser-based resume builder with cloud sync, templates, import tools and PDF export</li>
+        <li>ResumeMakery is a free, browser-based resume builder with cloud sync, 50 templates, import tools, job-description matching and clean PDF export</li>
+        <li>A guest can build and download the first PDF without an account; a free account saves your work across devices</li>
         <li>The service is provided <b>free of charge</b>. There are no paid plans, in-app purchases or subscriptions</li>
         <li>We may add, change or remove features at any time. We will give reasonable notice before removing anything that affects saved resumes</li>
       </ul>
 
       <h3>3. Your account</h3>
       <ul>
-        <li>You must provide accurate information and keep your password confidential</li>
-        <li>One account per person. You are responsible for all activity under your account</li>
+        <li>You must provide accurate information when you create an account and keep your password confidential</li>
+        <li>One account per person. You are responsible for all activity under your account, including activity by anyone you allow to use it</li>
         <li>Minimum age is 16</li>
+        <li>Keep the email address on your account current so we can reach you about security or service changes</li>
       </ul>
 
       <h3>4. Your content</h3>
       <ul>
         <li>You own the content you enter. You grant us a limited licence to store, process and display it solely to provide the service to you</li>
-        <li>You are responsible for the truthfulness of your resume. Do not include false credentials or other people’s personal data without consent</li>
-        <li>You may export or delete your content at any time</li>
+        <li>You are responsible for the truthfulness of your resume. Do not include false credentials, invented achievements, or other people’s personal data without their consent</li>
+        <li>You may export or delete your content at any time, and deleting your account removes it from our systems as described in the Privacy Policy</li>
       </ul>
 
       <h3>5. Acceptable use</h3>
       <p>You agree not to:</p>
       <ul>
-        <li>Scrape, copy or redistribute the template library or example content as a competing product</li>
+        <li>Scrape, copy or redistribute the template library or example content as part of a competing product</li>
         <li>Upload malware, attempt to bypass security controls or overload the service</li>
         <li>Use the service to harass, defraud or impersonate anyone</li>
+        <li>Upload content that is unlawful or infringes anyone’s rights</li>
+        <li>Harvest data from the service by automated means</li>
       </ul>
 
       <h3>6. Intellectual property</h3>
       <p>
         The ResumeMakery software, template designs, example text and brand are owned by ResumeMakery. Templates are original works created
         by our team. You receive a personal, non-exclusive licence to use them for your own resumes — including sending those resumes
-        to any employer — but not to resell the templates themselves.
+        to any employer — but not to resell, repackage or redistribute the templates themselves.
       </p>
 
-      <h3>7. Templates & examples</h3>
+      <h3>7. Templates &amp; example content</h3>
       <p>
-        Example summaries, bullets and skills are starting points. Replace placeholders with your own facts. We do not guarantee that
-        any template will pass every applicant-tracking system, though single-column templates use ATS-friendly structure.
+        Example summaries, bullets and skills are starting points. Replace placeholders with your own facts before applying. We do not guarantee that
+        any template will pass every applicant-tracking system, although single-column templates use ATS-friendly structure with standard
+        headings and plain layout.
       </p>
 
-      <h3>8. Disclaimer of warranties</h3>
+      <h3>8. ATS scores and guidance</h3>
       <p>
-        The service is provided “as is”. We do not guarantee interviews, job offers, uninterrupted availability or error-free operation.
-        Keep an exported copy of important resumes.
+        ATS scores, job-description matching and resume readiness checks are diagnostic guidance based on the text you enter and the job
+        description you paste. They are not a guarantee of ATS passage, an interview or a job offer, and different employers use different
+        systems. Use the guidance as a checklist, and always read the underlying report rather than relying on a single number.
       </p>
 
-      <h3>9. Limitation of liability</h3>
+      <h3>9. Disclaimer of warranties</h3>
       <p>
-        To the maximum extent permitted by law, ResumeMakery is not liable for indirect, incidental or consequential damages. Because the
-        service is free, our total liability for any claim is limited to ₹1,000.
+        The service is provided “as is” and “as available”. We do not guarantee interviews, job offers, shortlisting, uninterrupted availability
+        or error-free operation. Keep an exported copy of important resumes, because we are not responsible for a draft you never saved or exported.
       </p>
 
-      <h3>10. Termination</h3>
+      <h3>10. Limitation of liability</h3>
       <p>
-        You may delete your account at any time. We may suspend accounts that violate these Terms. On termination we delete your
-        data in line with the Privacy Policy.
+        To the maximum extent permitted by law, ResumeMakery is not liable for indirect, incidental or consequential damages, including lost
+        opportunities or lost data. Because the service is free, our total liability for any claim arising from your use of the service is
+        limited to ₹0.
       </p>
 
-      <h3>11. Governing law</h3>
-      <p>These Terms are governed by the laws of India. Courts in New Delhi have exclusive jurisdiction.</p>
+      <h3>11. Termination</h3>
+      <p>
+        You may delete your account at any time from Settings. We may suspend or terminate accounts that violate these Terms. On termination
+        we delete your data in line with the Privacy Policy, and your licence to use the templates ends except for resumes you have already
+        created and sent.
+      </p>
 
-      <h3>12. Contact</h3>
-      <p>legal@resumemakery.com</p>
+      <h3>12. Governing law</h3>
+      <p>These Terms are governed by the laws of India. Courts in New Delhi have exclusive jurisdiction over any dispute arising from these Terms or your use of ResumeMakery.</p>
+
+      <h3>13. Contact</h3>
+      <p>
+        Legal questions: <a href="mailto:legal@resumemakery.com">legal@resumemakery.com</a>. Product support:{' '}
+        <a href="mailto:support@resumemakery.com">support@resumemakery.com</a>. Privacy and data requests:{' '}
+        <a href="mailto:privacy@resumemakery.com">privacy@resumemakery.com</a>. We usually reply within 2–3 working days.
+      </p>
     </Shell>
   );
 }
@@ -466,15 +570,61 @@ export function FaqPage() {
 
 export function DisclaimerPage() {
   return (
-    <Shell title="Disclaimer" sub={UPDATED}>
-      <ul className="mt0">
-        <li><b>No employment guarantee.</b> ResumeMakery helps you present your experience clearly; it cannot guarantee interviews or job offers.</li>
-        <li><b>Example content.</b> Sample summaries, bullets and numbers are illustrative. Do not submit them without replacing with your own facts.</li>
-        <li><b>OCR & import accuracy.</b> Text extracted from PDFs, DOCX files and photos may contain mistakes. Always review imported fields.</li>
-        <li><b>AI suggestions.</b> If you enable the optional AI webhook, generated text may be inaccurate. You are responsible for what you submit.</li>
-        <li><b>External links.</b> We are not responsible for the content of third-party sites we link to.</li>
-        <li><b>Availability.</b> We aim for high uptime but the service may be interrupted for maintenance. Keep exported copies of important resumes.</li>
-      </ul>
+    <Shell title="Disclaimer" sub={UPDATED_LEGAL}>
+      <h3 className="mt0">No employment guarantee</h3>
+      <p>
+        ResumeMakery helps you present your experience clearly. It cannot guarantee interviews, job offers, shortlisting,
+        salary outcomes or any hiring result. Hiring decisions are made by employers, and many factors outside any resume
+        tool — the number of applicants, internal candidates, budgets, timing — affect the outcome.
+      </p>
+      <h3>ATS scores are guidance, not a verdict</h3>
+      <p>
+        Job-description matching and resume readiness checks are diagnostic guidance. They compare the terms in a job
+        description with the text of your resume and highlight what is covered, what is missing and where evidence is
+        thin. Different employers use different applicant-tracking systems, and no template, keyword or score can
+        guarantee that a resume will pass a particular employer’s system.
+      </p>
+      <h3>Accuracy of scores and guidance</h3>
+      <p>
+        Scores depend on what you enter and on the job description you paste. An incomplete, outdated or paraphrased job
+        description produces incomplete guidance, and a score can change when either side changes. Always read the
+        underlying report — the covered and missing terms, and the specific fixes — rather than relying on a single number.
+      </p>
+      <h3>Example content is illustrative</h3>
+      <p>
+        Sample summaries, bullet points, skill lists and numbers in templates and examples are illustrations, not facts
+        about you. Replace them with your own experience before applying. Do not submit placeholder text or achievements
+        you cannot support; a recruiter will check.
+      </p>
+      <h3>Imports and OCR</h3>
+      <p>
+        Text extracted from PDF, DOCX and TXT files, and from photos of printed resumes, may contain mistakes: names,
+        phone numbers, dates and section boundaries are the most common errors. Always review every imported field before
+        you apply. Extraction runs in your browser where possible, but no parser is perfect.
+      </p>
+      <h3>AI suggestions</h3>
+      <p>
+        If you enable the optional AI rewrite feature, the generated text is produced by a service you configure yourself
+        and may be inaccurate, generic or out of date. Review every suggestion and remain responsible for what you submit.
+      </p>
+      <h3>External links</h3>
+      <p>
+        ResumeMakery links to third-party sites, such as employer career pages and official guidance, for convenience. We
+        are not responsible for the content, availability or privacy practices of those sites, and their own terms apply
+        when you visit them.
+      </p>
+      <h3>Availability and your exports</h3>
+      <p>
+        We aim for high uptime, but the service may be interrupted for maintenance or by factors outside our control. Keep
+        an exported copy of important resumes. We are not liable for a draft you never saved or exported, or for delays
+        caused by an interruption.
+      </p>
+      <h3>Not professional advice</h3>
+      <p>
+        ResumeMakery provides general guidance on preparing a resume. It is not legal, immigration, medical or professional
+        advice. Requirements for regulated professions, government jobs and visas change; verify them with the relevant
+        authority before you apply.
+      </p>
     </Shell>
   );
 }
@@ -506,26 +656,57 @@ export function CookiePage() {
 
 export function EulaPage() {
   return (
-    <Shell title="End User Licence Agreement" sub={UPDATED}>
+    <Shell title="End User Licence Agreement" sub={UPDATED_LEGAL}>
       <h3 className="mt0">1. Licence grant</h3>
       <p>
         ResumeMakery grants you a personal, non-exclusive, non-transferable, revocable licence to use the ResumeMakery web application and its
-        templates to create resumes for yourself (or for a person who has asked you to help them).
+        templates to create resumes for yourself (or for a person who has asked you to help them). The licence is free of charge and covers
+        the current version of the service.
       </p>
-      <h3>2. Restrictions</h3>
+      <h3>2. What you may do</h3>
+      <p>
+        You may create unlimited resumes, switch between all 50 templates, import an existing resume, compare it with a job description,
+        and download clean PDFs with no watermark. You may send the resumes you create to any employer, recruiter or admissions office,
+        and you may use the service on any device or browser.
+      </p>
+      <h3>3. Restrictions</h3>
       <ul>
-        <li>Do not copy, modify, reverse-engineer or redistribute the software or template library</li>
-        <li>Do not offer the templates for sale or as part of another product</li>
-        <li>Do not remove notices or circumvent security features</li>
+        <li>Do not copy, modify, reverse-engineer, decompile or redistribute the software or template library</li>
+        <li>Do not offer the templates for sale, include them in another product, or use the service to build a competing resume product</li>
+        <li>Do not remove copyright or other notices, or circumvent security features, rate limits or access controls</li>
       </ul>
-      <h3>3. Ownership</h3>
-      <p>The software and templates remain the property of ResumeMakery. Your resume content remains yours.</p>
-      <h3>4. Term</h3>
-      <p>This licence lasts while you use the service and ends automatically if you breach these terms.</p>
-      <h3>5. No warranty</h3>
-      <p>The software is provided “as is”, free of charge, without warranty of any kind.</p>
-      <h3>6. Governing law</h3>
-      <p>Laws of India; courts of New Delhi.</p>
+      <h3>4. Your resume content</h3>
+      <p>
+        Your resume content remains yours. This licence covers the software and templates only; it does not transfer any ownership of the
+        text, facts or achievements you enter. You may export or delete your content at any time.
+      </p>
+      <h3>5. Ownership</h3>
+      <p>
+        The software and templates remain the property of ResumeMakery. Nothing in this agreement transfers ownership of the software or
+        templates to you, and no licence is granted except as expressly stated in section 1.
+      </p>
+      <h3>6. Updates</h3>
+      <p>
+        We may update the software, add or retire templates, and change features. This licence covers the version of the service available
+        at the time you use it; retired templates remain usable in resumes you have already created.
+      </p>
+      <h3>7. Term and termination</h3>
+      <p>
+        This licence lasts while you use the service and ends automatically if you breach these terms. On termination you must stop using
+        the software and templates, except for resumes you have already created and sent. Deleting your account also ends this licence.
+      </p>
+      <h3>8. No warranty</h3>
+      <p>
+        The software is provided “as is”, free of charge, without warranty of any kind, including any warranty of merchantability, fitness
+        for a particular purpose or non-infringement. We do not warrant that the service will be uninterrupted or error-free.
+      </p>
+      <h3>9. Limitation of liability</h3>
+      <p>
+        To the maximum extent permitted by law, ResumeMakery is not liable for indirect, incidental or consequential damages arising from
+        your use of the software. Because the service is free, our total liability for any claim is limited to ₹0.
+      </p>
+      <h3>10. Governing law</h3>
+      <p>This agreement is governed by the laws of India. Courts in New Delhi have exclusive jurisdiction over any dispute arising from it.</p>
     </Shell>
   );
 }
