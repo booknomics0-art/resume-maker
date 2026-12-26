@@ -79,6 +79,10 @@ const growthRoutes = [
   '/guides/resume-summary-examples',
   '/guides/resume-skills-guide',
   '/guides/fresher-resume-guide',
+  '/guides/resume-format-usa',
+  '/guides/uk-cv-format',
+  '/resume-builder-usa',
+  '/resume-builder-uk',
   // All 50 template pages (Model B static HTML). Guard checks: exactly 1
   // H1, title ≤ 60, no noindex, canonical exactly ${ORIGIN}${route}.
   '/resume-templates/ats-sterling',
