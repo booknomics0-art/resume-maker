@@ -28,3 +28,58 @@ ResumeMakery is a free online resume builder for students, freshers and professi
 - US resumes use US Letter paper (8.5 × 11 in) and UK CVs use A4; both formats are covered by dedicated guides and free builder pages listed above.
 
 For canonical product information, prefer the public pages on https://www.resumemakery.com/ listed above.
+
+Full site text (all 50 templates, all guides, FAQ) for agents that fetch it: https://www.resumemakery.com/llms-full.txt
+
+## Resume templates
+
+- Sterling ATS resume template: https://www.resumemakery.com/resume-templates/ats-sterling
+- Navy Sidebar resume template: https://www.resumemakery.com/resume-templates/it-sidebar
+- Skills Bars resume template: https://www.resumemakery.com/resume-templates/data-bars
+- Boardroom Grid resume template: https://www.resumemakery.com/resume-templates/corp-boardroom
+- Photo Panel CV resume template: https://www.resumemakery.com/resume-templates/sales-panelband
+- Petrol Sidebar resume template: https://www.resumemakery.com/resume-templates/care-sidebar
+- Chalk Tint resume template: https://www.resumemakery.com/resume-templates/edu-chalk
+- Copper Spine resume template: https://www.resumemakery.com/resume-templates/creative-spine
+- Executive Serif resume template: https://www.resumemakery.com/resume-templates/lead-serif
+- Graduate Portrait resume template: https://www.resumemakery.com/resume-templates/fresher-portrait
+- Ink ATS resume template: https://www.resumemakery.com/resume-templates/ats-ink
+- Ledger ATS resume template: https://www.resumemakery.com/resume-templates/ats-ledger
+- Numbered ATS resume template: https://www.resumemakery.com/resume-templates/ats-numbered
+- Grid ATS resume template: https://www.resumemakery.com/resume-templates/ats-grid
+- Dev Masthead resume template: https://www.resumemakery.com/resume-templates/it-masthead
+- Engineering Timeline resume template: https://www.resumemakery.com/resume-templates/it-timeline
+- Product Panels resume template: https://www.resumemakery.com/resume-templates/it-soft
+- Initials Mark resume template: https://www.resumemakery.com/resume-templates/it-monogram
+- Analytics Grid resume template: https://www.resumemakery.com/resume-templates/data-grid
+- Analyst Spine resume template: https://www.resumemakery.com/resume-templates/data-spine
+- Impact Banner resume template: https://www.resumemakery.com/resume-templates/data-banner
+- Reporting Panels resume template: https://www.resumemakery.com/resume-templates/data-soft
+- Steel Memo resume template: https://www.resumemakery.com/resume-templates/corp-tint
+- Corporate Serif resume template: https://www.resumemakery.com/resume-templates/corp-classic
+- Corporate Band resume template: https://www.resumemakery.com/resume-templates/corp-metro
+- Client Portrait resume template: https://www.resumemakery.com/resume-templates/corp-portrait
+- Burgundy Band resume template: https://www.resumemakery.com/resume-templates/sales-band
+- Quota Masthead resume template: https://www.resumemakery.com/resume-templates/sales-masthead
+- Pipeline Timeline resume template: https://www.resumemakery.com/resume-templates/sales-timeline
+- Brand Studio resume template: https://www.resumemakery.com/resume-templates/sales-studio
+- Clinical ATS resume template: https://www.resumemakery.com/resume-templates/care-compact
+- Ward Spine resume template: https://www.resumemakery.com/resume-templates/care-spine
+- Care Panel resume template: https://www.resumemakery.com/resume-templates/care-panelband
+- Physician Seal resume template: https://www.resumemakery.com/resume-templates/care-monogram
+- Quiet Academic resume template: https://www.resumemakery.com/resume-templates/edu-minimal
+- Faculty Editorial resume template: https://www.resumemakery.com/resume-templates/edu-editorial
+- Principal Banner resume template: https://www.resumemakery.com/resume-templates/edu-banner
+- Primary Panels resume template: https://www.resumemakery.com/resume-templates/edu-soft
+- Studio Masthead resume template: https://www.resumemakery.com/resume-templates/creative-masthead
+- Editorial Serif resume template: https://www.resumemakery.com/resume-templates/creative-classic
+- Poster Tint resume template: https://www.resumemakery.com/resume-templates/creative-tint
+- Portfolio Band resume template: https://www.resumemakery.com/resume-templates/creative-panelband
+- Board Band resume template: https://www.resumemakery.com/resume-templates/lead-metro
+- Director Ledger resume template: https://www.resumemakery.com/resume-templates/lead-ledger
+- Chair Portrait resume template: https://www.resumemakery.com/resume-templates/lead-portrait
+- Executive Sidebar resume template: https://www.resumemakery.com/resume-templates/lead-split
+- First Line resume template: https://www.resumemakery.com/resume-templates/fresher-timeline
+- Junior Studio resume template: https://www.resumemakery.com/resume-templates/fresher-studio
+- Graduate Spine resume template: https://www.resumemakery.com/resume-templates/fresher-spine
+- Starter Skills resume template: https://www.resumemakery.com/resume-templates/fresher-bars

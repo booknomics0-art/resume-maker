@@ -23,7 +23,7 @@ const WEBSITE_ID = `${ORIGIN}/#website`;
 const ORG_ID = `${ORIGIN}/#organization`;
 
 const pages = {
-  '/resume-builder': {
+  '/resume-builder': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Free ATS Resume Builder for India | ResumeMakery',
     description: 'Create an ATS-friendly resume free with 50 templates, live preview, existing-resume import and clean PDF downloads with no watermark.',
     kicker: 'FREE ATS RESUME BUILDER FOR INDIA',
@@ -43,7 +43,7 @@ const pages = {
       ['Does it work on mobile?', 'Yes. The editor and download flow include mobile-specific handling, although a larger screen can be more convenient for detailed resume editing.'],
     ],
   },
-  '/ats-resume-checker': {
+  '/ats-resume-checker': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Free ATS Resume Checker 2.0 — Job Match + Resume Score | ResumeMakery',
     description: 'Check job-description match and resume readiness separately, then get prioritized Issue → Why → Fix guidance while you edit.',
     kicker: 'FREE ATS RESUME CHECKER 2.0',
@@ -63,7 +63,7 @@ const pages = {
       ['Is the readiness score fair for freshers?', 'Fresher mode does not require formal work history when none exists. It focuses on the applicable checks and encourages real projects or achievements as evidence.'],
     ],
   },
-  '/job-description-resume-match': {
+  '/job-description-resume-match': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 9 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Resume vs Job Description Match Checker | ResumeMakery',
     description: 'Compare your resume with a real job description, see covered and missing role terms, identify evidence gaps and re-check while editing.',
     kicker: 'RESUME VS JOB DESCRIPTION MATCH',
@@ -83,7 +83,7 @@ const pages = {
       ['Can I re-check after editing?', 'Yes. In the ResumeMakery editor the match updates as the resume or pasted job description changes.'],
     ],
   },
-  '/ats-keyword-checker': {
+  '/ats-keyword-checker': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 9 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Free ATS Keyword Checker — Find Missing Resume Keywords | ResumeMakery',
     description: 'Extract relevant job-description terms, see covered and missing resume keywords, and identify matched skills that still need evidence.',
     kicker: 'FREE ATS KEYWORD CHECKER',
@@ -103,7 +103,7 @@ const pages = {
       ['Does the checker upload my job description?', 'The ATS matching workflow is designed to run on-device in the current product; the pasted job description is used for the local comparison and stored per resume in browser storage for convenience.'],
     ],
   },
-  '/resume-score-checker': {
+  '/resume-score-checker': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 9 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Free Resume Score Checker — Resume Readiness | ResumeMakery',
     description: 'Check contact completeness, summary quality, evidence bullets, measurable results, action verbs and readability separately from job match.',
     kicker: 'FREE RESUME SCORE CHECKER',
@@ -123,7 +123,7 @@ const pages = {
       ['Do freshers need work experience to get a useful score?', 'No. Fresher mode avoids requiring formal experience when it does not exist and instead rewards applicable evidence such as education, projects and achievements.'],
     ],
   },
-  '/resume-editor': {
+  '/resume-editor': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Edit Existing Resume Online — PDF & DOCX | ResumeMakery',
     description: 'Upload a PDF, DOCX, TXT or resume photo, extract the content into editable fields, improve it and export a clean professional PDF.',
     kicker: 'EDIT AN EXISTING RESUME ONLINE',
@@ -163,7 +163,7 @@ const pages = {
       ['Do templates add a watermark?', 'No. The downloaded PDF is intended to be clean and application-ready without ResumeMakery branding on the resume itself.'],
     ],
   },
-  '/resume-for-freshers': {
+  '/resume-for-freshers': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     title: 'Free Resume Builder for Freshers India | ResumeMakery',
     description: 'Free resume builder for freshers in India — make a one-page ATS-friendly resume from education, projects and internships. Clean PDF, no watermark.',
     kicker: 'FREE RESUME BUILDER FOR FRESHERS INDIA',
@@ -196,7 +196,23 @@ const pages = {
       ['What it will not do', 'ResumeMakery cannot guarantee interviews, job offers or shortlisting — no tool can, because hiring decisions are made by employers. ATS scores and job-description matching are diagnostic guidance, not a guarantee of ATS passage, an interview or a job offer. Example summaries and bullets are starting points: always replace them with your own facts before applying.'],
       ['Contact', 'Questions, feedback and support requests go to support@resumemakery.com. We usually reply within 2–3 working days. Privacy questions go to privacy@resumemakery.com and legal questions to legal@resumemakery.com.'],
     ], steps: [], faqs: [] },
-  '/faq': { title: 'ResumeMakery FAQ — Resume Builder, ATS & Downloads', description: 'Free ATS resume builder for India — FAQs on templates, resume imports, ATS matching, privacy and clean PDF downloads with no watermark.', kicker: 'FREQUENTLY ASKED QUESTIONS', h1: 'ResumeMakery questions and answers', intro: 'Find clear answers about resume creation, imports, ATS matching, templates, privacy and PDF downloads.', sections: [['What ResumeMakery covers', 'Resume creation, import and editing, ATS job-description matching, templates and PDF downloads are part of the current product.']], steps: [], faqs: [] },
+  // /faq Q&As are copied VERBATIM from src/components/LegalPages.tsx
+  // (FaqPage) — the SPA source of truth. If the page's answers change,
+  // update this list too; tests/test-seo-growth.mjs fails if the two drift.
+  // Prerendered here (staticBlock + FAQPage JSON-LD) so curl sees the Q&A
+  // text in served HTML instead of JS-only content.
+  '/faq': { title: 'ResumeMakery FAQ — Resume Builder, ATS & Downloads', description: 'Free ATS resume builder for India — FAQs on templates, resume imports, ATS matching, privacy and clean PDF downloads with no watermark.', kicker: 'FREQUENTLY ASKED QUESTIONS', h1: 'ResumeMakery questions and answers', intro: 'Find clear answers about resume creation, imports, ATS matching, templates, privacy and PDF downloads.', sections: [['What ResumeMakery covers', 'Resume creation, import and editing, ATS job-description matching, templates and PDF downloads are part of the current product.']], steps: [], faqs: [
+    ['Is ResumeMakery really free?', 'Yes — 100%. Unlimited resumes, unlimited PDF downloads, every template, no watermark. There is no paid plan and nothing to unlock.'],
+    ['How do you make money then?', 'Right now we don’t. ResumeMakery is an independent project; we may add optional services (like career coaching partners) in future, but the builder itself will stay free.'],
+    ['Where is my data saved?', 'In your ResumeMakery account — a secure PostgreSQL database hosted on Supabase with row-level security — plus a local copy in your browser so the app works offline. You can export or delete everything from Settings.'],
+    ['Can I use it on my phone?', 'Yes. The editor, template gallery and PDF export all work on mobile browsers. Use “Whole page” in the preview to see the full A4 sheet.'],
+    ['Will my resume pass ATS?', 'Single-column templates (Classic, Minimal, Dense, Executive) use standard headings and plain structure that ATS parsers read reliably. Two-column and photo templates look great for direct email / LinkedIn applications; for strict ATS portals choose a single-column layout.'],
+    ['How do I import my old resume?', 'Go to Upload & Edit, drop a PDF, DOCX or a clear photo of your printed resume. Text is extracted on your device (with OCR for images) and the editor is pre-filled. Check names, phone numbers and dates afterwards.'],
+    ['Can I add a photo?', 'Yes — Basics step → upload photo. Photo-first templates (Portrait, Studio, Monogram) are designed around it; others show a small round photo in the header.'],
+    ['How do I download a PDF?', 'Click Download PDF. Your browser’s print dialog opens — choose “Save as PDF”, A4, margins “None”. The result is an exact copy of the preview.'],
+    ['Is AI rewriting included?', 'AI rewrite is optional and runs through a webhook you configure (n8n + any LLM). See the n8n guide from the dashboard. Without it, all example content and templates still work.'],
+    ['How do I delete my account?', 'Settings → Delete account. All resumes and profile data are removed from our database.'],
+  ] },
   '/privacy': { title: 'Privacy Policy | ResumeMakery', description: 'How ResumeMakery handles account data, resume content, imports, analytics and user privacy.', kicker: 'PRIVACY', h1: 'ResumeMakery Privacy Policy', intro: 'Learn what data ResumeMakery uses to operate the service, how resume imports are processed, and what controls users have over their information.', sections: [['Privacy controls', 'The full policy explains account data, resume content, analytics, storage, retention, deletion and user rights.']], steps: [], faqs: [] },
   '/terms': { title: 'Terms of Service | ResumeMakery', description: 'Terms for using the ResumeMakery free resume builder.', kicker: 'TERMS', h1: 'ResumeMakery Terms of Service', intro: 'The terms governing use of ResumeMakery and its resume-building, import, ATS and export features. Last updated: 25 December 2026.',
     sections: [
@@ -305,6 +321,7 @@ function staticBlock(route, page, extra = '') {
     <p style="font-weight:700;color:#0f2148;letter-spacing:.4px;">${escapeHtml(page.kicker)}</p>
     <h1>${escapeHtml(page.h1)}</h1>
     <p>${escapeHtml(page.intro)}</p>
+    ${page.byline ? `<p class="seo-byline" style="font-size:14px;color:#5b6470;margin:10px 0 0">${escapeHtml(page.byline)}</p>` : ''}
     ${quick}${sections}${steps}${faqs}${extra}
     ${related ? `<section><h2>Related ResumeMakery tools</h2><p>${related}</p></section>` : ''}
   </div>`;
