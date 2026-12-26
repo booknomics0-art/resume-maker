@@ -266,6 +266,19 @@ function replaceMetaProperty(html, property, value) {
   const tag = `<meta property="${property}" content="${escapeHtml(value)}" />`;
   return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `  ${tag}\n</head>`);
 }
+// hreflang — regional alternates, one set per page family. Byte-identical to
+// the blocks in the static Model B pages (public/guides/resume-format-*.html,
+// public/resume-builder-*.html) and to the India guide's static head.
+// Only /resume-builder carries the builder set here: the SPA shell
+// (index.html) is shared by every SPA route, so injecting there would leak
+// hreflang onto the homepage and all 16 prerendered routes. seo.ts runtime
+// injection was NOT used: prerender builds dist HTML without executing JS,
+// so a JS-injected block would not appear in dist (and adding it in both
+// places would duplicate the links in the live DOM).
+const hreflang = {
+  '/resume-builder':
+    '<link rel="alternate" hreflang="en-IN" href="https://www.resumemakery.com/resume-builder" /><link rel="alternate" hreflang="en-US" href="https://www.resumemakery.com/resume-builder-usa" /><link rel="alternate" hreflang="en-GB" href="https://www.resumemakery.com/resume-builder-uk" /><link rel="alternate" hreflang="x-default" href="https://www.resumemakery.com/" />',
+};
 const relatedToolRoutes = [
   '/resume-builder',
   '/ats-resume-checker',
@@ -346,6 +359,15 @@ for (const [route, page] of Object.entries(pages)) {
   html = replaceMetaProperty(html, 'og:locale', 'en_IN');
   html = replaceMetaProperty(html, 'og:image:alt', 'ResumeMakery free ATS resume builder');
   html = html.replace(/<link\s+rel=["']canonical["']\s+href=["'][^"']*["']\s*\/?>/i, `<link rel="canonical" href="${url}" />`);
+  if (hreflang[route]) {
+    html = html.replace(/(<link rel="canonical" href="[^"]+" \/>)/i, `$1${hreflang[route]}`);
+  }
+  // India pages carry lang="en-IN" (the India guide already does in its
+  // static HTML). The prerendered /resume-builder file is route-scoped, so
+  // this swap touches only that file, never the shared SPA shell.
+  if (route === '/resume-builder') {
+    html = html.replace('<html lang="en">', '<html lang="en-IN">');
+  }
   html = html.replace(/<div id="seo-content"[\s\S]*?<div id="root"><\/div>/i, `${staticBlock(route, page, route === '/resume-templates' ? hubHtml : '')}\n    <div id="root"></div>`);
   html = html.replace('</head>', `  ${structuredData(route, page)}\n</head>`);
 

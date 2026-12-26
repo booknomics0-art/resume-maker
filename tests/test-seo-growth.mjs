@@ -79,10 +79,83 @@ for (const id of templateIds) {
   ok(`template page ${id} labels the preview as a fictional sample`, html.includes('fictional sample') || html.includes('fictional details'));
   ok(`template page ${id} has no script except JSON-LD`, html && (html.match(/<script/gi) || []).length === 1);
 }
-ok('sitemap has 72 unique URLs (22 existing + 50 template pages)', (() => {
+ok('sitemap has 76 unique URLs (26 existing + 50 template pages)', (() => {
   const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  return urls.length === 72 && urls.length === new Set(urls).size;
+  return urls.length === 76 && urls.length === new Set(urls).size;
 })());
+
+// ---- hreflang (US/UK step 1, 2026-12-27) ---------------------------------
+// Exact blocks from the AEO/GEO research §6 #1. Identical within each set,
+// absolute URLs, self included, en-GB (never en-UK), x-default → homepage.
+const hreflangGuide =
+  '<link rel="alternate" hreflang="en-IN" href="https://www.resumemakery.com/guides/resume-format-india" />' +
+  '<link rel="alternate" hreflang="en-US" href="https://www.resumemakery.com/guides/resume-format-usa" />' +
+  '<link rel="alternate" hreflang="en-GB" href="https://www.resumemakery.com/guides/uk-cv-format" />' +
+  '<link rel="alternate" hreflang="x-default" href="https://www.resumemakery.com/" />';
+const hreflangBuilder =
+  '<link rel="alternate" hreflang="en-IN" href="https://www.resumemakery.com/resume-builder" />' +
+  '<link rel="alternate" hreflang="en-US" href="https://www.resumemakery.com/resume-builder-usa" />' +
+  '<link rel="alternate" hreflang="en-GB" href="https://www.resumemakery.com/resume-builder-uk" />' +
+  '<link rel="alternate" hreflang="x-default" href="https://www.resumemakery.com/" />';
+
+// ---- US/UK pages (Model B static HTML, 2026-12-26) ------------------------
+const usUkPages = [
+  { route: '/guides/resume-format-usa', lang: 'en-US', file: 'guides/resume-format-usa/index.html' },
+  { route: '/guides/uk-cv-format', lang: 'en-GB', file: 'guides/uk-cv-format/index.html' },
+  { route: '/resume-builder-usa', lang: 'en-US', file: 'resume-builder-usa/index.html' },
+  { route: '/resume-builder-uk', lang: 'en-GB', file: 'resume-builder-uk/index.html' },
+];
+for (const page of usUkPages) {
+  const path = join(root, 'public', page.file);
+  ok(`US/UK page ${page.route} HTML exists`, existsSync(path));
+  const pageHtml = existsSync(path) ? readFileSync(path, 'utf8') : '';
+  ok(`US/UK page ${page.route} has lang ${page.lang}`, pageHtml.includes(`lang="${page.lang}"`));
+  ok(`US/UK page ${page.route} has exactly 1 H1`, pageHtml && (pageHtml.match(/<h1(?:\s|>)/gi) || []).length === 1);
+  ok(`US/UK page ${page.route} has title <= 60 chars`, pageHtml && ((pageHtml.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.replace(/&amp;/g, '&').length) || 99) <= 60);
+  ok(`US/UK page ${page.route} has self-canonical`, pageHtml.includes(`<link rel="canonical" href="https://www.resumemakery.com${page.route}">`));
+  ok(`US/UK page ${page.route} is in sitemap`, sitemap.includes(`https://www.resumemakery.com${page.route}`));
+  ok(`US/UK page ${page.route} is in finalize guard`, finalize.includes(`'${page.route}'`));
+  ok(`US/UK page ${page.route} has vercel rewrite above the catch-all`,
+    vercel.includes(`"/${page.route.slice(1)}"`) && vercel.indexOf(`"/${page.route.slice(1)}"`) < vercel.indexOf('{ "source": "/(.*)", "destination": "/index.html" }'));
+  ok(`US/UK page ${page.route} has FAQPage + BreadcrumbList schema`, pageHtml.includes('"FAQPage"') && pageHtml.includes('"BreadcrumbList"'));
+  ok(`US/UK page ${page.route} has no script except JSON-LD`, pageHtml && (pageHtml.match(/<script/gi) || []).length === 1);
+  ok(`US/UK page ${page.route} FAQ visible text matches JSON-LD`, (() => {
+    if (!pageHtml) return false;
+    const ld = pageHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i)?.[1];
+    if (!ld) return false;
+    try {
+      const data = JSON.parse(ld);
+      const faq = (Array.isArray(data?.['@graph']) ? data['@graph'] : [data]).find((n) => n?.['@type'] === 'FAQPage');
+      if (!faq) return false;
+      return faq.mainEntity.every((q) => pageHtml.includes(`<h3>${q.name}</h3><p>${q.acceptedAnswer.text}</p>`));
+    } catch { return false; }
+  })());
+  // Guides link to the matching builder landing (not the editor), so they
+  // must not carry a ?template= preselection link; landings must carry the
+  // honest "then pick ... in the Design step" fallback copy instead.
+  ok(`US/UK page ${page.route} has honest fallback copy (no preselection promise)`,
+    page.route.startsWith('/guides/')
+      ? !pageHtml.includes('?template=') && !pageHtml.includes('pre-select')
+      : pageHtml.includes('then pick') && pageHtml.includes('in the Design step') && !pageHtml.includes('pre-select'));
+  ok(`US/UK page ${page.route} has no ATS guarantee claim`,
+    !/guaranteed interview|guarantee (an? )?(ATS|interview)|ATS pass|high ATS score/i.test(pageHtml));
+  ok(`US/UK page ${page.route} has the exact hreflang block for its set`,
+    pageHtml.includes(page.route.startsWith('/guides/') ? hreflangGuide : hreflangBuilder));
+}
+// India twins carry the identical block (head-only change on the guide;
+// /resume-builder gets it from the prerender, never from the shared SPA shell).
+const indiaGuide = readFileSync(join(root, 'public', 'guides', 'resume-format-india', 'index.html'), 'utf8');
+ok('India guide has lang en-IN', indiaGuide.includes('lang="en-IN"'));
+ok('India guide has the exact format-guide hreflang block', indiaGuide.includes(hreflangGuide));
+ok('prerender injects the builder hreflang block for /resume-builder only',
+  prerender.includes(hreflangBuilder) && !prerender.includes(hreflangGuide));
+// No hreflang anywhere it does not belong: template pages have no regional twin.
+const sterling = readFileSync(join(root, 'public', 'resume-templates', 'ats-sterling', 'index.html'), 'utf8');
+ok('template pages carry no hreflang', !sterling.includes('hreflang'));
+ok('seo.ts does not inject hreflang at runtime (prerender owns /resume-builder)',
+  !seo.includes('hreflang'));
+ok('SPA shell index.html carries no hreflang (would leak onto every SPA route)',
+  !readFileSync(join(root, 'index.html'), 'utf8').includes('hreflang'));
 ok('generator enforces the 600-word floor', generator.includes('WORD_FLOOR = 600'));
 ok('generator enforces distinct quick answers', generator.includes('quick answer duplicates'));
 ok('generator enforces the FAQ overlap cap', generator.includes('share ${shared.length} FAQ questions'));
@@ -100,6 +173,16 @@ if (existsSync(hubDist)) {
   const hubHtml = readFileSync(hubDist, 'utf8');
   ok('hub static HTML contains all 50 template links', templateIds.every((id) => hubHtml.includes(`href="/resume-templates/${id}"`)));
   ok('hub static HTML has zero coming-soon cards', !hubHtml.includes('Page coming soon'));
+}
+// Dist check: only when a build has produced /resume-builder (npm run build first).
+const builderDist = join(root, 'dist', 'resume-builder', 'index.html');
+if (existsSync(builderDist)) {
+  const builderHtml = readFileSync(builderDist, 'utf8');
+  ok('dist /resume-builder has the exact builder hreflang block', builderHtml.includes(hreflangBuilder));
+  ok('dist /resume-builder has lang en-IN', builderHtml.includes('<html lang="en-IN">'));
+  ok('dist /resume-builder hreflang appears exactly once per language',
+    ['en-IN', 'en-US', 'en-GB', 'x-default'].every((l) => (builderHtml.match(new RegExp(`hreflang="${l}"`, 'g')) || []).length === 1));
+  ok('dist homepage carries no hreflang', !readFileSync(join(root, 'dist', 'index.html'), 'utf8').includes('hreflang'));
 }
 
 process.exit(checks(out) ? 0 : 1);
