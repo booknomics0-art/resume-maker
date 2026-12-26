@@ -115,14 +115,24 @@ export default function App() {
   // Cloud: finish a Google/email redirect round-trip, restore the Supabase session
   // (e.g. new device / after email confirm) and merge cloud resumes into the copy
   // stored in this browser.
+  //
+  // LCP split (2026-12-27): the session restore is deferred until after first
+  // paint (requestIdleCallback, 3s timeout; 200ms setTimeout fallback), so the
+  // hero can render before the Supabase client chunk even downloads. A
+  // returning user still gets their session restored — just after the hero is
+  // already on screen. The one exception is an OAuth callback (`?code=…`):
+  // that exchange runs immediately, as before, behind the "Signing you in…"
+  // screen. The legacy-credential scrub is synchronous localStorage work and
+  // still runs on mount, before anything else.
   useEffect(() => {
     if (!cloudEnabled()) return;
     let cancelled = false;
-    (async () => {
-      // Security fix, 2026-12-24: wipe any local credential store left by
-      // the old offline-account build (reversible btoa passwords). Runs on
-      // every load, before any auth check. Saved resumes are untouched.
-      scrubLegacyLocalCredentials();
+    // Security fix, 2026-12-24: wipe any local credential store left by
+    // the old offline-account build (reversible btoa passwords). Runs on
+    // every load, before any auth check. Saved resumes are untouched.
+    scrubLegacyLocalCredentials();
+    const restore = async () => {
+      try {
       // Was this page opened as an OAuth callback? Finish it before anything
       // else. `cloudBootAuth()` resolves one shared promise per page load, so a
       // React StrictMode double-mount cannot burn the single-use code twice and
@@ -164,8 +174,24 @@ export default function App() {
         setUser(null);
       }
       setBooting(false);
-    })();
-    return () => { cancelled = true; };
+      } catch {
+        // A failed Supabase chunk load (or a failed sync) must never leave
+        // the user stuck on the "Signing you in…" screen: getSupabase()
+        // clears its cached rejection, so the login screen stays usable and
+        // a retry re-attempts the import. The local session is left as-is.
+        if (!cancelled) setBooting(false);
+      }
+    };
+    if (hasAuthCallback()) {
+      void restore();
+      return () => { cancelled = true; };
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(() => { void restore(); }, { timeout: 3000 });
+      return () => { cancelled = true; window.cancelIdleCallback(handle); };
+    }
+    const timer = window.setTimeout(() => { void restore(); }, 200);
+    return () => { cancelled = true; window.clearTimeout(timer); };
   }, []);
 
   // close drawer on route change

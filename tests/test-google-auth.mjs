@@ -242,7 +242,8 @@ async function loadCloud(href, fetchImpl, env = {}) {
     platform: 'neutral',
     target: 'node20',
     external: ['@supabase/supabase-js'],
-    // Vite injects these at build time; stand them in so the client is created.
+    // Vite injects these at build time; stand them in so the lazily-created
+    // client (first getSupabase() call) is built with test credentials.
     // The key below is shaped like a real legacy JWT (3 dot-separated base64url
     // sections starting with `eyJ`) so `looksLikeAnonKey()` in supabase.ts accepts
     // it during the suite — the production safety net still fires for keys that
@@ -340,7 +341,7 @@ const startDisabled = await disabledRun.mod.cloudStartGoogleSignIn();
 // 5b — provider enabled: the browser is handed to Supabase (empty body, opaque 3xx).
 const enabledRun = await loadCloud('https://app.example/', fakeGateway({ googleEnabled: true }));
 let oauthOptions = null;
-enabledRun.mod.supabase().auth.signInWithOAuth = async (creds) => {
+(await enabledRun.mod.getSupabase()).auth.signInWithOAuth = async (creds) => {
   oauthOptions = creds.options;
   return {
     data: { provider: 'google', url: 'https://sb.example/auth/v1/authorize?provider=google&skip_http_redirect=true&code_challenge=xyz', flowId: 'f-1' },
@@ -352,7 +353,7 @@ const startEnabled = await enabledRun.mod.cloudStartGoogleSignIn();
 // 5c — stale probe (enabled) but Supabase rejects the authorize call: the raw JSON
 //      page must never be shown; the error is surfaced in-app instead.
 const staleRun = await loadCloud('https://app.example/', fakeGateway({ googleEnabled: true, authorizeStatus: 400 }));
-staleRun.mod.supabase().auth.signInWithOAuth = async () => ({
+(await staleRun.mod.getSupabase()).auth.signInWithOAuth = async () => ({
   data: { provider: 'google', url: 'https://sb.example/auth/v1/authorize?provider=google', flowId: 'f-2' },
   error: null,
 });
@@ -368,7 +369,7 @@ const deniedResult = await deniedRun.mod.cloudCompleteRedirectSignIn();
 // 5e — happy path: `?code=…` is exchanged for a session, the address bar is cleaned.
 const okRun = await loadCloud('https://app.example/?code=9f8e7d6c5b4a3210&sb_flow_id=f-9#/dashboard', fakeGateway({ googleEnabled: true }));
 let exchanged = '';
-okRun.mod.supabase().auth.exchangeCodeForSession = async (code, options) => {
+(await okRun.mod.getSupabase()).auth.exchangeCodeForSession = async (code, options) => {
   exchanged = `${code}|${options?.flowId ?? ''}`;
   return { data: { user: session.user, session }, error: null };
 };
@@ -377,7 +378,7 @@ const cleanedUrl = okRun.win.history.lastUrl || '';
 
 // 5f — exchange failure still explains itself (and keeps the route).
 const failedRun = await loadCloud('https://app.example/?code=deadbeefcafe1234#/', fakeGateway({ googleEnabled: true }));
-failedRun.mod.supabase().auth.exchangeCodeForSession = async () => ({
+(await failedRun.mod.getSupabase()).auth.exchangeCodeForSession = async () => ({
   data: { user: null, session: null }, error: { name: 'AuthApiError', message: 'Provider (issuer "https://accounts.google.com") is not enabled', code: 'provider_disabled', status: 400 },
 });
 const failedResult = await failedRun.mod.cloudCompleteRedirectSignIn();
@@ -453,7 +454,7 @@ restoreCrypto();
 
 // 5k — “Test the connection” diagnostics: a healthy project.
 const diagOkRun = await loadCloud('https://app.example/', fakeGateway({ googleEnabled: true }));
-diagOkRun.mod.supabase().auth.signInWithOAuth = async () => ({
+(await diagOkRun.mod.getSupabase()).auth.signInWithOAuth = async () => ({
   data: { provider: 'google', url: 'https://fake.supabase.co/auth/v1/authorize?provider=google', flowId: 'f-d' },
   error: null,
 });
@@ -461,7 +462,7 @@ const diagOk = await diagOkRun.mod.cloudGoogleDiagnostics();
 
 // 5l — diagnostics against a project that refuses the handshake.
 const diagBadRun = await loadCloud('https://app.example/', fakeGateway({ googleEnabled: true, authorizeStatus: 400 }));
-diagBadRun.mod.supabase().auth.signInWithOAuth = async () => ({
+(await diagBadRun.mod.getSupabase()).auth.signInWithOAuth = async () => ({
   data: { provider: 'google', url: 'https://fake.supabase.co/auth/v1/authorize?provider=google', flowId: 'f-d' },
   error: null,
 });

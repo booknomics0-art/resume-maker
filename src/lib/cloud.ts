@@ -12,7 +12,7 @@
  * a neutral value and the app keeps working from localStorage.
  */
 
-import { cloudEnabled, supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase';
+import { cloudEnabled, getSupabase, SUPABASE_ANON_KEY, SUPABASE_URL } from './supabase';
 import { completeness, type Resume } from './types';
 import { auditLog } from './security';
 import { authRedirectUrl, browserAuthorizeUrl, capturedRedirect, clearRedirectParams, takeGoogleStart, withGoogleStart } from './authRedirect';
@@ -143,7 +143,7 @@ function toCloudUser(u: { id: string; email?: string; user_metadata?: Record<str
 }
 
 export async function cloudCurrentUser(): Promise<CloudUser | null> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return null;
   const { data } = await sb.auth.getSession();
   return toCloudUser(data.session?.user ?? null);
@@ -184,7 +184,7 @@ function isProviderIssue(msg: string): boolean {
 }
 
 export async function cloudSignUp(name: string, email: string, password: string): Promise<{ ok: boolean; error?: string; needsConfirm?: boolean; user?: CloudUser; unreachable?: boolean }> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return { ok: false, error: 'Cloud not configured', unreachable: true };
   try {
     const { data, error } = await sb.auth.signUp({
@@ -213,7 +213,7 @@ export async function cloudSignUp(name: string, email: string, password: string)
 }
 
 export async function cloudSignIn(email: string, password: string): Promise<{ ok: boolean; error?: string; user?: CloudUser; unreachable?: boolean }> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return { ok: false, error: 'Cloud not configured', unreachable: true };
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -351,7 +351,7 @@ function pkceAvailable(): boolean {
  * when the flow had to leave an embedded preview.
  */
 export async function cloudStartGoogleSignIn(): Promise<{ ok: boolean; issue?: GoogleAuthIssue; openedInNewTab?: boolean }> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return { ok: false, issue: classifyAuthError('cloud not configured', { cloudMissing: true }) };
 
   // Embedded preview (Arena panel, dashboard iframe): Google's pages send
@@ -462,7 +462,7 @@ export interface GoogleDiagnostics {
 export async function cloudGoogleDiagnostics(): Promise<GoogleDiagnostics> {
   const provider = await cloudGoogleProviderState();
   const empty = { checked: false, ok: false, serverText: '', redirectTo: authRedirectUrl() };
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return { provider, authorize: empty };
 
   // Build a real authorize URL (PKCE challenge included) without navigating.
@@ -500,19 +500,27 @@ export async function cloudGoogleDiagnostics(): Promise<GoogleDiagnostics> {
  * along by itself. Returns an unsubscribe function.
  */
 export function cloudOnAuthChange(cb: (user: CloudUser) => void): () => void {
-  const sb = supabase();
-  if (!sb) return () => { /* nothing to watch */ };
-  const { data } = sb.auth.onAuthStateChange((event, session) => {
-    if (!session?.user) return;
-    if (event !== 'SIGNED_IN' && event !== 'INITIAL_SESSION' && event !== 'TOKEN_REFRESHED') return;
-    const user = toCloudUser(session.user);
-    if (user) cb(user);
-  });
-  void sb.auth.getSession().then(({ data: current }) => {
-    const user = toCloudUser(current.session?.user ?? null);
-    if (user) cb(user);
-  });
-  return () => { try { data?.subscription?.unsubscribe(); } catch { /* already gone */ } };
+  // The client loads lazily (see lib/supabase.ts), so the subscription is
+  // attached once it arrives. The returned function still unsubscribes
+  // synchronously, so React effect cleanup keeps working unchanged — if the
+  // component unmounts before the client loads, nothing is subscribed at all.
+  let unsubscribe: (() => void) | null = null;
+  let cancelled = false;
+  void getSupabase().then((sb) => {
+    if (!sb || cancelled) return;
+    const { data } = sb.auth.onAuthStateChange((event, session) => {
+      if (!session?.user) return;
+      if (event !== 'SIGNED_IN' && event !== 'INITIAL_SESSION' && event !== 'TOKEN_REFRESHED') return;
+      const user = toCloudUser(session.user);
+      if (user) cb(user);
+    });
+    void sb.auth.getSession().then(({ data: current }) => {
+      const user = toCloudUser(current.session?.user ?? null);
+      if (user) cb(user);
+    });
+    unsubscribe = () => { try { data?.subscription?.unsubscribe(); } catch { /* already gone */ } };
+  }).catch(() => { /* no client — nothing to watch */ });
+  return () => { cancelled = true; unsubscribe?.(); };
 }
 
 export interface RedirectSignInResult {
@@ -543,7 +551,15 @@ export async function cloudCompleteRedirectSignIn(): Promise<RedirectSignInResul
     return { attempted: true, ok: false, issue };
   }
 
-  const sb = supabase();
+  let sb: Awaited<ReturnType<typeof getSupabase>>;
+  try {
+    sb = await getSupabase();
+  } catch (err) {
+    // The Supabase chunk failed to load (offline / flaky network): report it
+    // as a sign-in failure with a retryable message instead of throwing, so
+    // the caller never gets stuck on the "Signing you in…" screen.
+    return { attempted: true, ok: false, issue: classifyAuthError(errorText(err)) };
+  }
   if (!sb) return { attempted: true, ok: false, issue: classifyAuthError('cloud not configured', { cloudMissing: true }) };
 
   try {
@@ -604,14 +620,14 @@ export function cloudBootAuth(): Promise<RedirectSignInResult> {
 }
 
 export async function cloudSignOut(): Promise<void> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return;
   await sb.auth.signOut();
   setStatus('signed-out');
 }
 
 export async function cloudDeleteAccount(): Promise<{ ok: boolean; error?: string }> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return { ok: false, error: 'Cloud not configured' };
   // Calls a SECURITY DEFINER function defined in the migration; deletes profile,
   // resumes and the auth user itself.
@@ -655,7 +671,7 @@ function toRow(r: Resume, userId: string): Omit<ResumeRow, 'created_at'> & { cre
 
 /** Upsert one resume (called after every local save; debounced by the store). */
 export async function pushResume(r: Resume): Promise<boolean> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return false;
   const user = await cloudCurrentUser();
   if (!user) return false;
@@ -668,7 +684,7 @@ export async function pushResume(r: Resume): Promise<boolean> {
 
 /** Soft-delete (row kept 30 days for undo / support, purged by the cleanup job). */
 export async function removeResume(clientId: string): Promise<boolean> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return false;
   const user = await cloudCurrentUser();
   if (!user) return false;
@@ -683,7 +699,7 @@ export async function removeResume(clientId: string): Promise<boolean> {
 
 /** All live resumes for the signed-in user. */
 export async function pullResumes(): Promise<Resume[] | null> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return null;
   const user = await cloudCurrentUser();
   if (!user) return null;
@@ -733,7 +749,7 @@ export async function syncAll(local: Resume[], saveLocal: (list: Resume[]) => vo
 // ---------------------------------------------------------------------------
 
 export async function logEvent(type: string, payload: Record<string, unknown> = {}): Promise<void> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return;
   const user = await cloudCurrentUser();
   await sb.from('events').insert({ user_id: user?.id ?? null, type: type.slice(0, 60), payload });
@@ -742,9 +758,11 @@ export async function logEvent(type: string, payload: Record<string, unknown> = 
 /** Called right before window.print(). Counts downloads per resume/template. */
 export function recordDownload(r: Resume): void {
   auditLog('DOWNLOAD', { id: r.id, template: r.templateId });
-  const sb = supabase();
-  if (!sb) return;
-  (async () => {
+  // Fire-and-forget: the client loads lazily, and analytics must never block
+  // (or delay) a download.
+  void (async () => {
+    const sb = await getSupabase();
+    if (!sb) return;
     const user = await cloudCurrentUser();
     if (!user) return;
     await sb.from('resume_downloads').insert({
@@ -761,7 +779,7 @@ export function recordDownload(r: Resume): void {
 // ---------------------------------------------------------------------------
 
 export async function touchProfile(): Promise<void> {
-  const sb = supabase();
+  const sb = await getSupabase();
   if (!sb) return;
   const user = await cloudCurrentUser();
   if (!user) return;
