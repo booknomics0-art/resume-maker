@@ -42,10 +42,11 @@ type PageData = {
   cards: { title: string; body: string }[];
   steps: { title: string; body: string }[];
   faqs: Faq[];
+  byline?: string;
 };
 
 const PAGES: Record<string, PageData> = {
-  '/resume-builder': {
+  '/resume-builder': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Free ATS resume builder for India',
     title: 'Build an ATS-friendly resume without paywalls',
     description: 'Create a professional resume from scratch or import your existing one. Use 50 templates, a live A4 preview and clean PDF export — without a watermark.',
@@ -69,7 +70,7 @@ const PAGES: Record<string, PageData> = {
       { q: 'Does it work on mobile?', a: 'Yes. The editor and download flow include mobile-specific handling, although a larger screen can be more convenient for detailed resume editing.' },
     ],
   },
-  '/ats-resume-checker': {
+  '/ats-resume-checker': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Free ATS Resume Checker 2.0',
     title: 'Get a job match score, resume readiness score and priority fixes',
     description: 'Paste the job description you want and review two separate signals: how well your resume matches the role and how ready the resume itself is. ResumeMakery then shows the highest-impact fixes first.',
@@ -93,7 +94,7 @@ const PAGES: Record<string, PageData> = {
       { q: 'Is the readiness score fair for freshers?', a: 'Fresher mode does not require formal work history when none exists. It focuses more on the applicable checks and encourages real projects or achievements as evidence.' },
     ],
   },
-  '/job-description-resume-match': {
+  '/job-description-resume-match': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 9 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Resume vs job description match',
     title: 'Compare your resume with a job description before you apply',
     description: 'Use the exact job posting to see which role-specific terms are already represented in your resume, which are missing and which matched skills still need evidence.',
@@ -117,7 +118,7 @@ const PAGES: Record<string, PageData> = {
       { q: 'Can I re-check after editing?', a: 'Yes. In the ResumeMakery editor the match updates as the resume or pasted job description changes.' },
     ],
   },
-  '/ats-keyword-checker': {
+  '/ats-keyword-checker': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 9 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Free ATS keyword checker',
     title: 'Find covered and missing resume keywords from a real job description',
     description: 'Paste a job description to identify relevant terms, see which ones are already on your resume and review missing terms without turning the resume into a keyword-stuffed list.',
@@ -141,7 +142,7 @@ const PAGES: Record<string, PageData> = {
       { q: 'Does the checker upload my job description?', a: 'The ATS matching workflow is designed to run on-device in the current product; the pasted job description is used for the local comparison and stored per resume in browser storage for convenience.' },
     ],
   },
-  '/resume-score-checker': {
+  '/resume-score-checker': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 9 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Free resume score checker',
     title: 'Check resume readiness without confusing it with job match',
     description: 'Review the practical resume-quality signals recruiters can scan quickly: contact completeness, summary quality, evidence bullets, measurable results, action verbs and readability.',
@@ -165,7 +166,7 @@ const PAGES: Record<string, PageData> = {
       { q: 'Do freshers need work experience to get a useful score?', a: 'No. Fresher mode avoids requiring formal experience when it does not exist and instead rewards applicable evidence such as education, projects and achievements.' },
     ],
   },
-  '/resume-editor': {
+  '/resume-editor': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Edit an existing resume online',
     title: 'Upload your existing resume and keep editing instead of starting over',
     description: 'Bring a PDF, DOCX, TXT file or a photo of a printed resume. ResumeMakery extracts usable content into editable fields so you can redesign, correct and export it.',
@@ -213,7 +214,7 @@ const PAGES: Record<string, PageData> = {
       { q: 'Do templates add a watermark?', a: 'No. The downloaded PDF is intended to be clean and application-ready without ResumeMakery branding on the resume itself.' },
     ],
   },
-  '/resume-for-freshers': {
+  '/resume-for-freshers': { byline: 'By Shivam Srivastav, Founder, ResumeMakery · Published 7 Oct 2026 · Last updated 27 Dec 2026',
     kicker: 'Free resume builder for freshers India',
     title: 'Make a strong first-job resume even without years of experience',
     description: 'Build a one-page, ATS-friendly first-job resume from your education, projects and internships — free, with a clean PDF download and no watermark.',
@@ -264,7 +265,7 @@ function RelatedLinks({ route }: { route: string }) {
 export default function SeoLanding({ route, onStart }: { route: string; onStart: (target?: string) => void }) {
   const d = PAGES[route] || PAGES['/resume-builder'];
   return <>
-    <section className="seo-hero"><div><div className="seo-kicker">{d.kicker}</div><h1>{d.title}</h1><p>{d.description}</p><div className="land-cta-row" style={{ marginTop: 18 }}><button className="btn primary land-cta" onClick={() => onStart('/editor/new')}>Build my resume — free</button><button className="btn land-cta" onClick={() => onStart('/import')}>Upload existing resume</button></div></div><aside className="seo-proof"><b>{d.proof}</b><span>No watermark, no template lock.</span><ul>{d.bullets.map(x => <li key={x}>{x}</li>)}</ul></aside></section>
+    <section className="seo-hero"><div><div className="seo-kicker">{d.kicker}</div><h1>{d.title}</h1><p>{d.description}</p>{d.byline ? <p className="seo-byline">{d.byline}</p> : null}<div className="land-cta-row" style={{ marginTop: 18 }}><button className="btn primary land-cta" onClick={() => onStart('/editor/new')}>Build my resume — free</button><button className="btn land-cta" onClick={() => onStart('/import')}>Upload existing resume</button></div></div><aside className="seo-proof"><b>{d.proof}</b><span>No watermark, no template lock.</span><ul>{d.bullets.map(x => <li key={x}>{x}</li>)}</ul></aside></section>
     <section className="seo-faq" aria-labelledby="quick-answer-heading"><h2 id="quick-answer-heading">Quick answer</h2><p>{d.answer}</p></section>
     <section className="seo-grid">{d.cards.map(c => <article className="seo-card" key={c.title}><h2>{c.title}</h2><p>{c.body}</p></article>)}</section>
     <section className="seo-faq" aria-labelledby="how-it-works-heading"><h2 id="how-it-works-heading">How it works</h2><ol>{d.steps.map(step => <li key={step.title}><strong>{step.title}.</strong> {step.body}</li>)}</ol></section>

@@ -7,7 +7,7 @@
   "scripts": {
     "predev": "node scripts/predev.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/predev.mjs && node scripts/generate-template-pages.mjs && node scripts/generate-sitemap.mjs",
+    "prebuild": "node scripts/predev.mjs && node scripts/generate-template-pages.mjs && node scripts/generate-sitemap.mjs && node scripts/generate-llms-full.mjs",
     "build": "vite build && node scripts/prerender-seo.mjs && node scripts/seo-postprocess.mjs && node scripts/publish-adsense-legal.mjs && node scripts/harden-guide-schema.mjs && node scripts/install-adsense-publisher.mjs && node scripts/finalize-seo-p0.mjs",
     "preview": "vite preview",
     "test:ocr": "node tests/test-image-ocr.mjs",

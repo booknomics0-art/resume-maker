@@ -185,4 +185,106 @@ if (existsSync(builderDist)) {
   ok('dist homepage carries no hreflang', !readFileSync(join(root, 'dist', 'index.html'), 'utf8').includes('hreflang'));
 }
 
+// ---- AEO steps 2–5 (2026-12-27) -------------------------------------------
+// Step 2: /faq prerender carries the same 10 Q&As as the SPA source of truth
+// (LegalPages.tsx FaqPage). Drift between the two would publish different
+// answers to crawlers vs users.
+const legalPages = readFileSync(join(root, 'src', 'components', 'LegalPages.tsx'), 'utf8');
+const extractFaqPairs = (text) => [...text.matchAll(/\['([^']*)', '([^']*)'\]/g)].map((m) => [m[1], m[2]]);
+const spaFaqBlock = legalPages.slice(legalPages.indexOf('export function FaqPage()'));
+const spaFaqArray = spaFaqBlock.slice(spaFaqBlock.indexOf('const faqs'), spaFaqBlock.indexOf('];', spaFaqBlock.indexOf('const faqs')));
+const spaFaqs = extractFaqPairs(spaFaqArray);
+const prerenderFaqBlock = prerender.slice(prerender.indexOf("'/faq':"), prerender.indexOf("'/privacy':"));
+const prerenderFaqArray = prerenderFaqBlock.slice(prerenderFaqBlock.indexOf('faqs: ['));
+const prerenderFaqs = extractFaqPairs(prerenderFaqArray);
+ok('/faq prerender has 10 Q&As', prerenderFaqs.length === 10);
+ok('/faq prerender Q&As match LegalPages.tsx FaqPage verbatim',
+  spaFaqs.length === 10 && JSON.stringify(prerenderFaqs) === JSON.stringify(spaFaqs));
+
+// Step 3: money-page bylines (7 pages) in prerender + React landing.
+// Quick answers: the 25 Dec audit's over-long counts (66–79w) are stale —
+// all 50 are 40–60w in the content file; guard the range, don't re-trim.
+import { TEMPLATE_CONTENT as AEO_TEMPLATE_CONTENT } from '../scripts/template-pages-content.mjs';
+const moneyPages = ['/resume-builder', '/ats-resume-checker', '/job-description-resume-match', '/ats-keyword-checker', '/resume-score-checker', '/resume-editor', '/resume-for-freshers'];
+for (const route of moneyPages) {
+  ok(`prerender ${route} has author/date byline`, prerender.includes(`'${route}': { byline: 'By Shivam Srivastav, Founder, ResumeMakery`));
+}
+ok('SeoLanding renders the byline under the hero', landing.includes('d.byline') && landing.includes('seo-byline'));
+ok('brand.css defines .seo-byline', readFileSync(join(root, 'src', 'brand.css'), 'utf8').includes('.seo-byline'));
+ok('all 50 template quick answers are 40–60 words', AEO_TEMPLATE_CONTENT.every((c) => {
+  const w = c.quickAnswer.trim().split(/\s+/).length;
+  return w >= 40 && w <= 60;
+}));
+for (const id of ['ats-ink', 'data-grid', 'care-spine', 'it-masthead']) {
+  const c = AEO_TEMPLATE_CONTENT.find((x) => x.id === id);
+  ok(`quick answer ${id} is 40–60 words (was 66–79 in the 25 Dec audit)`,
+    c && c.quickAnswer.trim().split(/\s+/).length >= 40 && c.quickAnswer.trim().split(/\s+/).length <= 60);
+}
+
+// Step 4: llms-full.txt generated + llms.txt complete.
+const llmsFull = readFileSync(join(root, 'public', 'llms-full.txt'), 'utf8');
+const llmsTxt = readFileSync(join(root, 'public', 'llms.txt'), 'utf8');
+ok('llms-full.txt is under 2 MB', Buffer.byteLength(llmsFull, 'utf8') < 2 * 1024 * 1024);
+ok('llms-full.txt lists all 50 template URLs', templateIds.every((id) => llmsFull.includes(`https://www.resumemakery.com/resume-templates/${id}`)));
+ok('llms-full.txt lists all 6 guide URLs', ['resume-format-india', 'resume-summary-examples', 'resume-skills-guide', 'fresher-resume-guide', 'resume-format-usa', 'uk-cv-format'].every((s) => llmsFull.includes(`https://www.resumemakery.com/guides/${s}`)));
+ok('llms-full.txt contains all 10 FAQ questions', spaFaqs.every(([q]) => llmsFull.includes(q)));
+ok('llms-full.txt does not present itself as a ranking fix', llmsFull.includes('not a ranking fix'));
+ok('llms.txt links llms-full.txt', llmsTxt.includes('https://www.resumemakery.com/llms-full.txt'));
+ok('llms.txt lists all 50 template URLs', templateIds.every((id) => llmsTxt.includes(`https://www.resumemakery.com/resume-templates/${id}`)));
+ok('llms-full generation is wired into prebuild', readFileSync(join(root, 'package.json'), 'utf8').includes('generate-llms-full.mjs'));
+
+// Step 5: outbound citations on all 6 guides (verified 200 on 27 Dec 2026;
+// the USA guide's Novoresume link 404'd and was replaced with Harvard OCS).
+const guideLinks = {
+  'resume-format-india': ['https://ncs.gov.in/'],
+  'resume-summary-examples': ['https://ncs.gov.in/'],
+  'resume-skills-guide': ['https://ncs.gov.in/', 'https://www.nsdcindia.org/'],
+  'fresher-resume-guide': ['https://ncs.gov.in/', 'https://www.nsdcindia.org/'],
+  'resume-format-usa': ['https://ocs.fas.harvard.edu/resumes-cvs-cover-letters', 'https://clearcallcv.com/guides/ats-friendly-resume-format/'],
+  'uk-cv-format': ['https://nationalcareers.service.gov.uk/careers-advice/cv-sections', 'https://www.prospects.ac.uk/careers-advice/cvs-and-cover-letters/how-to-write-a-cv'],
+};
+for (const [slug, links] of Object.entries(guideLinks)) {
+  const html = readFileSync(join(root, 'public', 'guides', slug, 'index.html'), 'utf8');
+  for (const link of links) ok(`guide ${slug} links ${link}`, html.includes(`href="${link}"`));
+}
+ok('USA guide no longer links the dead Novoresume URL (404)',
+  !readFileSync(join(root, 'public', 'guides', 'resume-format-usa', 'index.html'), 'utf8').includes('novoresume.com'));
+// Step 11 (2026-12-27): /cookie → /cookies already 301s in vercel.json;
+// /import and /cover-letter are live app tool routes (nav + footer), not
+// duplicates; /pricing has no page and no inbound link. No redirect added.
+ok('vercel.json already 301s /cookie to /cookies', vercel.includes('"/cookie"') && vercel.includes('"/cookies"'));
+ok('/import and /cover-letter are live app routes, not redirect targets',
+  app.includes("'/import'") && app.includes("'/cover-letter'"));
+
+// Dist checks for steps 2–4 (only after a build).
+const faqDist = join(root, 'dist', 'faq', 'index.html');
+if (existsSync(faqDist)) {
+  const faqHtml = readFileSync(faqDist, 'utf8');
+  ok('dist /faq has FAQPage JSON-LD', faqHtml.includes('"FAQPage"'));
+  ok('dist /faq FAQ visible text matches JSON-LD', (() => {
+    // dist/faq carries the shell @graph script first; find the script that
+    // actually holds the FAQPage node (the prerender's @graph).
+    const scripts = [...faqHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+    for (const ld of scripts) {
+      try {
+        const data = JSON.parse(ld.trim());
+        const faq = (Array.isArray(data?.['@graph']) ? data['@graph'] : [data]).find((n) => n?.['@type'] === 'FAQPage');
+        if (!faq) continue;
+        // Visible HTML is escapeHtml'd by the prerender; JSON-LD is raw.
+        const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        return faq.mainEntity.every((q) => faqHtml.includes(`<h3>${esc(q.name)}</h3><p>${esc(q.acceptedAnswer.text)}</p>`));
+      } catch { /* not JSON — try the next script */ }
+    }
+    return false;
+  })());
+  ok('dist /faq has 10 visible questions', (faqHtml.match(/<h3>/g) || []).length >= 10);
+}
+if (existsSync(builderDist)) {
+  ok('dist /resume-builder carries the author byline', readFileSync(builderDist, 'utf8').includes('By Shivam Srivastav, Founder, ResumeMakery'));
+}
+const llmsFullDist = join(root, 'dist', 'llms-full.txt');
+if (existsSync(llmsFullDist)) {
+  ok('dist serves llms-full.txt', readFileSync(llmsFullDist, 'utf8').includes('ResumeMakery — llms-full.txt'));
+}
+
 process.exit(checks(out) ? 0 : 1);
